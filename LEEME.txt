@@ -1,0 +1,11 @@
+Trading Control en el iPhone (3 pasos)
+
+1. Crea una cuenta gratis en github.com y un repositorio PUBLICO nuevo (por ejemplo "trading").
+   Pulsa "Add file > Upload files", arrastra TODO el contenido de esta carpeta
+   (index.html, manifest.json, sw.js, apple-touch-icon.png y la carpeta icons) y pulsa "Commit changes".
+2. En el repositorio: Settings > Pages > Source: "Deploy from a branch" > Branch: main > carpeta / (root) > Save.
+   En un minuto te dara la direccion: https://TU-USUARIO.github.io/trading/
+3. En el iPhone abre esa direccion en Safari > boton Compartir > "Anadir a pantalla de inicio".
+
+Se abrira a pantalla completa, sin barras. Los datos se guardan solo en ese iPhone.
+Para actualizar la app mas adelante: sube el nuevo index.html al repositorio y cierra y abre la app dos veces.
