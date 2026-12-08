@@ -2437,7 +2437,7 @@ initDb(); initAssistant();
 window.__tc = { S: function () { return S; }, render: render };
 
 try{if(matchMedia('(max-width:700px)').matches){var _q=document.querySelector('.search input');if(_q)_q.placeholder='Buscar';}}catch(e){}
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(function(){});}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){var hadCtl=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl||!hadCtl)return;rl=true;location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
 })();
 
 </script></body></html>
