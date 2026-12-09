@@ -868,6 +868,41 @@ body[data-tc="ios"] .tile.hi .ic,body[data-tc="iosn"] .tile.hi .ic,body[data-tc=
 #d-pnl{font-size:20px!important;font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.pnlin{grid-template-columns:1fr}}
 div.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--ink2)}
+
+/* ===== Barra inferior: lente, neón, rebote, foco, flotante ===== */
+@media (max-width:700px){
+body .tabbar{display:block;height:68px;padding:0;position:fixed}
+.tabbar .tb-items{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);height:100%;padding:0 6px}
+body[data-tb="flotante"] .tabbar .tb-items{grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:end;padding-bottom:6px}
+.tabbar .tb-it{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:100%;padding:0;background:none;border:0;color:var(--side-ink2);font:inherit;font-size:10.5px;font-weight:600;text-decoration:none;position:relative;transition:color .25s,transform .16s var(--ease)}
+.tabbar .tb-it:active{transform:scale(.92)}
+.tabbar .tb-it svg{width:24px;height:24px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.tabbar .tb-it[aria-current]{color:var(--side-ink)}
+body:not([data-tb="flotante"]) .tabbar [aria-current]::before{display:none!important}
+.tabbar .tb-lens{display:none;position:absolute;z-index:0;pointer-events:none;transition:transform .55s cubic-bezier(.3,1.35,.5,1),left .55s cubic-bezier(.3,1.35,.5,1)}
+body[data-tb="flotante"] .tabbar .tb-lens{display:none!important}
+body:not([data-tb="flotante"]) .tabbar .tb-lens{display:block;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5);transform:translateX(calc(var(--i,0)*100%))}
+/* 1 · lente líquida */
+body[data-tb="lente"] .tabbar .tb-lens{border-radius:99px;background:var(--lens,rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.34);backdrop-filter:blur(6px) saturate(1.9) brightness(1.12);-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(1.12);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -10px 16px rgba(255,255,255,.07),0 8px 20px rgba(0,0,0,.18)}
+/* 2 · lente neón */
+body[data-tb="neon"] .tabbar .tb-lens{border-radius:99px;background:rgba(255,255,255,.06);background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px solid var(--accent);box-shadow:0 0 18px rgba(80,200,255,.35),inset 0 0 14px rgba(80,200,255,.18);box-shadow:0 0 20px color-mix(in srgb,var(--accent) 50%,transparent),inset 0 0 14px color-mix(in srgb,var(--accent) 28%,transparent)}
+body[data-tb="neon"] .tabbar .tb-it[aria-current]{color:var(--accent)}
+/* 3 · rebote: burbuja que sube con la pestaña activa */
+body[data-tb="rebote"] .tabbar .tb-lens{top:-24px;bottom:auto;width:56px;height:56px;border-radius:50%;left:calc(6px + (100% - 12px)/5*(var(--i,0) + .5) - 28px);transform:none;background:var(--lens,rgba(255,255,255,.16));border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px) saturate(1.8);-webkit-backdrop-filter:blur(10px) saturate(1.8);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.28),0 0 0 6px var(--side-solid)}
+body[data-tb="rebote"] .tabbar .tb-it[aria-current] svg{transform:translateY(-27px) scale(1.08);color:var(--accent)}
+body[data-tb="rebote"] .tabbar .tb-it[aria-current]{color:var(--side-ink)}
+body[data-tb="rebote"] .tabbar .tb-it[aria-current]::after{content:"";position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+body[data-tb="rebote"] .tabbar .tb-it[aria-current] span{transform:translateY(2px)}
+/* 5 · foco: haz de luz sobre la pestaña activa */
+body[data-tb="foco"] .tabbar .tb-lens{top:0;bottom:0;border-radius:0 0 8px 8px;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);background:linear-gradient(to bottom,var(--accent) 0%,rgba(255,255,255,0) 95%);opacity:.38}
+body[data-tb="foco"] .tabbar .tb-lens::before{content:"";position:absolute;top:0;left:16%;right:16%;height:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+body[data-tb="foco"] .tabbar .tb-it[aria-current]{color:var(--accent)}
+/* temas claros: lente más oscura */
+body[data-tc="ios"],body[data-tc="salvia"],body[data-tc="arena"],body[data-tc="liquid"],body[data-tc="liquids"]{--lens:rgba(60,60,67,.13)}
+body[data-tc="ios"][data-tb="lente"] .tabbar .tb-lens,body[data-tc="salvia"][data-tb="lente"] .tabbar .tb-lens,body[data-tc="arena"][data-tb="lente"] .tabbar .tb-lens,body[data-tc="liquid"][data-tb="lente"] .tabbar .tb-lens,body[data-tc="liquids"][data-tb="lente"] .tabbar .tb-lens{border-color:rgba(255,255,255,.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.1)}
+}
+@media (max-width:700px) and (prefers-reduced-motion:reduce){.tabbar .tb-lens,.tabbar .tb-it svg{transition:none}}
+.tbs-opts{display:flex;flex-wrap:wrap;gap:8px}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style></head><body>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -1802,11 +1837,12 @@ function applyAccent() {
   if (ac && ac[1]) { var n = parseInt(ac[1].slice(1), 16); b.style.setProperty('--accent', ac[1]); b.style.setProperty('--accent2', ac[2]); b.style.setProperty('--info-soft', 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',.18)'); }
   [].forEach.call(document.querySelectorAll('.adot'), function (el) { el.setAttribute('aria-pressed', String(el.getAttribute('data-v') === (S.settings.accent || 'auto'))); });
 }
-function applyTheme() { var pl = PALS[S.settings.theme] || PAL0; pl.forEach(function (c, i) { PAL[i] = c; }); var b = document.body; b.setAttribute('data-tc', S.settings.theme || 'cristal'); if (/^liquid/.test(S.settings.theme || '')) b.setAttribute('data-gl', '1'); else b.removeAttribute('data-gl'); b.setAttribute('data-lay', S.settings.lay || 'lateral'); applyAccent(); }
+function applyTheme() { var pl = PALS[S.settings.theme] || PAL0; pl.forEach(function (c, i) { PAL[i] = c; }); var b = document.body; b.setAttribute('data-tc', S.settings.theme || 'cristal'); if (/^liquid/.test(S.settings.theme || '')) b.setAttribute('data-gl', '1'); else b.removeAttribute('data-gl'); b.setAttribute('data-lay', S.settings.lay || 'lateral'); b.setAttribute('data-tb', tbStyle()); applyAccent(); }
 function openTheme() {
   var th = S.settings.theme || 'cristal', ly = S.settings.lay || 'lateral';
   openModal('<h2>Temas y diseño</h2><p class="sub">Elige cómo quieres ver el panel. Se guarda en tu cuenta.</p><div class="thm-grid">' + THEMES.map(function (t) { return '<button type="button" class="thm" data-act="setTheme" data-v="' + t[0] + '" aria-pressed="' + (th === t[0]) + '"><span class="pv" style="background:' + t[3] + '"><i style="background:' + t[2] + '"></i><i style="background:' + t[4] + '"></i><i style="background:' + t[4] + '"></i><i style="background:' + t[2] + '"></i></span>' + t[1] + '</button>'; }).join('') + '</div>' +
-    '<h2 style="font-size:15px;margin:16px 0 8px">Menú</h2><div class="lay-opts">' + LAYS.map(function (l) { return '<button type="button" class="chip" data-act="setLay" data-v="' + l[0] + '" aria-pressed="' + (ly === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div><div class="foot"><button type="button" class="btn" data-act="closeModal">Listo</button></div>');
+    '<h2 style="font-size:15px;margin:16px 0 8px">Menú</h2><div class="lay-opts">' + LAYS.map(function (l) { return '<button type="button" class="chip" data-act="setLay" data-v="' + l[0] + '" aria-pressed="' + (ly === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
+    '<h2 style="font-size:15px;margin:16px 0 8px">Barra de abajo (móvil)</h2><div class="tbs-opts">' + TBS.map(function (l) { return '<button type="button" class="chip" data-act="setTabbar" data-v="' + l[0] + '" aria-pressed="' + (tbStyle() === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div><div class="foot"><button type="button" class="btn" data-act="closeModal">Listo</button></div>');
 }
 /* ---------- calendarios: por cuenta y global ---------- */
 UI.cal = { g: '', a: '', f: 'all' };
@@ -1915,6 +1951,23 @@ function checkNotifs() {
 document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNotifs(); });
 setInterval(checkNotifs, 300000);
 
+var TBS = [['lente', 'Lente líquida'], ['neon', 'Lente neón'], ['rebote', 'Rebote'], ['foco', 'Foco'], ['flotante', 'Botón flotante']];
+function tbStyle() { var t = S.settings.tabbar; return TBS.some(function (x) { return x[0] === t; }) ? t : 'lente'; }
+function buildTabbar() {
+  var nav = $('#tabbar'); if (!nav) return; var st = tbStyle(), flo = st === 'flotante'; nav.setAttribute('data-st', st); document.body.setAttribute('data-tb', st);
+  var items = [['resumen', 'Resumen', 'home'], ['calendario', 'Calendario', 'cal'], ['add'], ['cuentas', 'Cuentas', 'layers'], ['mas']];
+  nav.innerHTML = '<i class="tb-lens" aria-hidden="true"></i><div class="tb-items">' + items.map(function (t) {
+    if (t[0] === 'add') return flo ? '<button type="button" class="tb-it tb-add" data-act="openDay" aria-label="Registrar día"><span class="pl">' + ico('plus') + '</span><span>Registrar</span></button>' : '<button type="button" class="tb-it" data-act="openDay" aria-label="Registrar día">' + ico('plus') + '<span>Registrar</span></button>';
+    if (t[0] === 'mas') return '<button type="button" class="tb-it" data-t="mas" data-act="menu">' + ico('menu') + '<span>Más</span></button>';
+    return '<a class="tb-it" data-t="' + t[0] + '" href="#' + t[0] + '">' + ico(t[2]) + '<span>' + t[1] + '</span></a>';
+  }).join('') + '</div>';
+}
+function syncTabbar(cur) {
+  var nav = $('#tabbar'); if (!nav) return; if (nav.getAttribute('data-st') !== tbStyle()) buildTabbar();
+  var main = ['resumen', 'calendario', 'cuentas'], act = main.indexOf(cur) >= 0 ? cur : 'mas', idx = { resumen: 0, calendario: 1, cuentas: 3, mas: 4 }[act];
+  $$('.tb-it[data-t]', nav).forEach(function (el) { if (el.getAttribute('data-t') === act) el.setAttribute('aria-current', act === 'mas' ? 'true' : 'page'); else el.removeAttribute('aria-current'); });
+  nav.style.setProperty('--i', idx);
+}
 function renderChrome() {
   if (!CTX) return;
   var cur = route() === 'cuenta' ? 'cuentas' : route(), bad = CTX.alerts.filter(function (a) { return a.kind !== 'ok'; }).length, elig = CTX.act.filter(function (r) { return r.m.status.text === 'Retiro posible'; }).length, hi = highToday();
@@ -1925,8 +1978,7 @@ function renderChrome() {
   var nm = S.settings.name || 'Trader', ini = nm.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
   $('#avatar').innerHTML = '<i>' + esc(ini) + '</i><span><b>' + esc(nm) + '</b><small>' + ({ cloud: 'Sincronizado', local: 'Este dispositivo', connecting: 'Conectando…', slow: 'Sincronización lenta', error: 'Sin sincronizar' }[sync.state]) + '</small></span>';
   $('#bell-dot').hidden = !CTX.alerts.some(function (a) { return a.kind === 'bad'; });
-  var TB = [['resumen', 'Resumen', 'home'], ['calendario', 'Calendario', 'cal'], ['', '', ''], ['cuentas', 'Cuentas', 'layers']], main = ['resumen', 'calendario', 'cuentas'];
-  $('#tabbar').innerHTML = TB.map(function (t) { return t[0] ? '<a href="#' + t[0] + '"' + (cur === t[0] ? ' aria-current="page"' : '') + '>' + ico(t[2]) + '<span>' + t[1] + '</span></a>' : '<button type="button" class="tb-add" data-act="openDay" aria-label="Registrar día"><span class="pl">' + ico('plus') + '</span><span>Registrar</span></button>'; }).join('') + '<button type="button" data-act="menu"' + (main.indexOf(cur) < 0 ? ' aria-current="true"' : '') + '>' + ico('menu') + '<span>Más</span></button>';
+  syncTabbar(cur);
 }
 function stackTables(root) {
   $$('table', root).forEach(function (t) {
@@ -2204,6 +2256,7 @@ var ACT = {
   cgrp: function (t) { UI.cx.grp = t.dataset.v; render(); },
   openTheme: function () { openTheme(); },
   setTheme: function (t) { S.settings.theme = t.dataset.v; save(); applyTheme(); openTheme(); },
+  setTabbar: function (t) { S.settings.tabbar = t.dataset.v; save(); render(); openTheme(); },
   setLay: function (t) { S.settings.lay = t.dataset.v; save(); applyTheme(); openTheme(); },
   delExpense: function (t) { if (S.demo) return guardDemo(); S.expenses.forEach(function (e) { if (e.id === t.dataset.v && e.fileId) fileDel(e.fileId); }); S.expenses = S.expenses.filter(function (e) { return e.id !== t.dataset.v; }); save(); render(); toast('Gasto quitado'); },
   openPayout: function (t) { closeModal(); openPayout(t && t.dataset ? t.dataset.v : ''); },
