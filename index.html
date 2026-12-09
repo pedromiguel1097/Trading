@@ -862,6 +862,12 @@ body[data-gl] .tile.hi{background:linear-gradient(155deg,rgba(40,200,140,.92),rg
 body[data-gl] .tile.inv .v,body[data-gl] .tile.inv .l,body[data-gl] .tile.inv .s,body[data-gl] .tile.hi .v,body[data-gl] .tile.hi .l,body[data-gl] .tile.hi .s{color:#fff}
 body[data-gl] .tile.inv .ic,body[data-gl] .tile.hi .ic{background:rgba(255,255,255,.24);color:#fff;box-shadow:none}
 body[data-tc="ios"] .tile.hi .ic,body[data-tc="iosn"] .tile.hi .ic,body[data-tc="ios"] .tile.inv .ic,body[data-tc="iosn"] .tile.inv .ic{background:rgba(255,255,255,.24)!important;color:#fff}
+.pnlin{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.pnlin .seg button[data-v="1"][aria-pressed="true"]{background:var(--pos-bar)!important;color:#fff!important}
+.pnlin .seg button[data-v="-1"][aria-pressed="true"]{background:var(--neg-bar)!important;color:#fff!important}
+#d-pnl{font-size:20px!important;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.pnlin{grid-template-columns:1fr}}
+div.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--ink2)}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style></head><body>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -1956,15 +1962,23 @@ function openDay(pre) {
   if (!list.length) { openModal('<h2>Primero crea una cuenta</h2><p class="sub">Necesitas al menos una cuenta para registrar días.</p><div class="foot"><button class="btn ghost" data-act="closeModal">Cerrar</button><button class="btn" data-act="openAcc" data-v="new">Nueva cuenta</button></div>'); return; }
   daySel = pre && list.some(function (a) { return a.id === pre; }) ? [pre] : (list.length === 1 ? [list[0].id] : daySel.filter(function (id) { return list.some(function (a) { return a.id === id; }); }));
   openModal('<h2>Registrar día</h2><p class="sub">Marca una o varias cuentas: se guarda el mismo resultado en todas. Si ya había un día en esa fecha, se reemplaza.</p><form id="day-form" novalidate><div class="fgrid"><div class="wide"><div class="chead" style="margin-bottom:8px"><span style="font-weight:700;font-size:12px;color:var(--ink2)">Cuentas</span><span class="chips"><button type="button" class="chip" data-act="daysAll">Todas</button><button type="button" class="chip" data-act="daysNone">Ninguna</button></span></div><div class="checks" id="day-accs">' + dayChecks() + '</div></div>' +
-    '<label class="f"><span>Fecha</span><input type="date" id="d-date" value="' + TODAY + '" max="' + TODAY + '"></label><label class="f"><span>Resultado del día (USD)</span><input type="number" id="d-pnl" step="any" inputmode="decimal" placeholder="-250 o 480"></label><label class="f"><span>Operaciones</span><input type="number" id="d-trades" min="0" step="1" value="0"></label><label class="f wide"><span>Nota (opcional)</span><input type="text" id="d-note" maxlength="160" placeholder="Qué hiciste bien y qué cambiarías"></label></div>' +
+    '<label class="f"><span>Fecha</span><input type="date" id="d-date" value="' + TODAY + '" max="' + TODAY + '"></label><div class="f wide"><span>Resultado del día (USD)</span><div class="pnlin"><div class="seg" id="d-sign" role="group" aria-label="Ganancia o pérdida"><button type="button" data-act="daySign" data-v="1" aria-pressed="true">Ganancia</button><button type="button" data-act="daySign" data-v="-1" aria-pressed="false">Pérdida</button></div><input type="text" id="d-pnl" inputmode="decimal" autocomplete="off" placeholder="Importe, por ejemplo 250"></div></div><label class="f"><span>Operaciones</span><input type="number" id="d-trades" min="0" step="1" value="0"></label><label class="f wide"><span>Nota (opcional)</span><input type="text" id="d-note" maxlength="160" placeholder="Qué hiciste bien y qué cambiarías"></label></div>' +
     '<p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="pulse" title="Reinicia la inactividad sin guardar resultado">Solo marcar actividad</button><button type="button" class="btn ghost" data-act="closeModal">Cancelar</button><button type="submit" class="btn">Guardar día</button></div></form>');
   $('#day-form').addEventListener('submit', function (e) { e.preventDefault(); saveDay(); });
+  $('#d-pnl').addEventListener('input', dayHint);
 }
+function readPnl() {
+  var inp = $('#d-pnl'); if (!inp) return NaN;
+  var raw = String(inp.value || '').replace(/\s/g, '').replace(/[\u2212\u2013\u2014]/g, '-').replace(',', '.').replace(/[^0-9.\-]/g, ''), v = parseFloat(raw), sg = $('#d-sign button[aria-pressed="true"]');
+  if (!isFinite(v)) return NaN;
+  return v < 0 ? v : Math.abs(v) * (sg && sg.getAttribute('data-v') === '-1' ? -1 : 1);
+}
+function dayHint() { var p = readPnl(); dst(isFinite(p) ? 'Se guardará ' + money(p, true) + (p < 0 ? ' (pérdida)' : ' (ganancia)') : ''); }
 function dayChecks() { return activeAccs().map(function (a) { return '<label><input type="checkbox" value="' + esc(a.id) + '"' + (daySel.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + esc(a.name) + '</label>'; }).join(''); }
 function readDaySel() { daySel = $$('#day-accs input:checked').map(function (x) { return x.value; }); return daySel; }
 function dst(t, err) { var s = $('#d-st'); if (s) { s.textContent = t; s.className = 'status' + (err ? ' err' : ''); } }
 function saveDay() {
-  var ids = readDaySel(), date = $('#d-date').value, pnl = parseFloat($('#d-pnl').value), trades = parseInt($('#d-trades').value, 10) || 0;
+  var ids = readDaySel(), date = $('#d-date').value, pnl = readPnl(), trades = parseInt($('#d-trades').value, 10) || 0;
   if (!ids.length) return dst('Marca al menos una cuenta.', true);
   if (!date || date > TODAY) return dst('Elige una fecha de hoy o anterior.', true);
   if (!isFinite(pnl)) return dst('Indica el resultado del día (puede ser negativo).', true);
@@ -2209,6 +2223,7 @@ var ACT = {
     Notification.requestPermission().then(function (p) { S.settings.notif = p === 'granted'; save(); render(); toast(p === 'granted' ? 'Avisos activados' : 'Permiso denegado. Puedes cambiarlo en Ajustes del iPhone.'); if (p === 'granted') notify('Avisos activados', 'Te avisaré de lo importante de tus cuentas.', 'tc-on'); });
   },
   notifTest: function () { if (notifState() !== 'granted') { toast('Primero activa los avisos'); return; } notify('Aviso de prueba', 'Así se verá un aviso de tus cuentas.', 'tc-test-' + Date.now()); },
+  daySign: function (t) { $$('#d-sign button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); dayHint(); var i = $('#d-pnl'); if (i) i.focus(); },
   menu: function () { document.body.classList.toggle('menu-open'); }
 };
 document.addEventListener('click', function (e) {
