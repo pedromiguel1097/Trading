@@ -1215,6 +1215,24 @@ body[data-wall] .mp{background:rgba(16,22,16,.86);backdrop-filter:blur(26px) sat
 body[data-wall] .modal{background:rgba(0,0,0,.45)}
 body[data-wall] .sheet{background:none!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body[data-wall] .sheet h1{text-shadow:0 2px 18px rgba(0,0,0,.45)}
+
+/* barra inferior que se recoge al hacer scroll */
+@media (max-width:700px){
+.tabbar{transition:left .38s var(--ease),right .38s var(--ease),height .38s var(--ease),border-radius .38s var(--ease),opacity .28s var(--ease),transform .34s var(--ease),filter .28s var(--ease)}
+body.tb-min .tabbar{left:calc(50% - 62px);right:calc(50% - 62px);height:54px;border-radius:27px}
+body.tb-min .tabbar .tb-lens{display:none!important}
+body.tb-min .tabbar .tb-items{grid-template-columns:1fr 1fr!important;padding:0 4px!important;align-items:center!important}
+body.tb-min .tabbar .tb-it:not([aria-current]):not(.tb-add){display:none}
+body.tb-min .tabbar .tb-it span:not(.pl){display:none}
+body.tb-min .tabbar .tb-it[aria-current]::before{display:none}
+body.tb-min .tabbar .tb-it svg{width:24px;height:24px}
+body.tb-min .tabbar .tb-add .pl{width:46px;height:46px;transform:translateY(-8px);margin:0}
+body.tb-min .tabbar .tb-add .pl svg{width:23px;height:23px}
+body:not(.tb-min) .tabbar .tb-it{animation:tbIn .35s var(--ease) both}
+body.tb-min .ai-fab{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+@keyframes tbIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tabbar{transition:none}body:not(.tb-min) .tabbar .tb-it{animation:none}}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sp-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg></div><b>Bienvenido, Trader</b></div>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -3146,8 +3164,25 @@ initDb(); initAssistant();
 window.__tc = { S: function () { return S; }, render: render };
 
 try{if(matchMedia('(max-width:700px)').matches){var _q=document.querySelector('.search input');if(_q)_q.placeholder='Buscar';}}catch(e){}
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){var hadCtl=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl||!hadCtl)return;rl=true;location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
 })();
 
 setTimeout(function () { var e = document.getElementById('splash'); if (e) e.remove(); document.documentElement.classList.remove('opening'); }, 2700);
+
+(function tbCollapse() {
+  var last = window.scrollY || 0, hold = 0, mq = function () { return window.matchMedia('(max-width:700px)').matches; };
+  function set(v) { document.body.classList.toggle('tb-min', v); }
+  window.addEventListener('scroll', function () {
+    if (!mq()) { set(false); return; }
+    var y = window.scrollY || 0;
+    if (y <= 8) set(false);
+    else if (Math.abs(y - last) > 5 && Date.now() > hold && !document.body.classList.contains('menu-open')) set(true);
+    last = y;
+  }, { passive: true });
+  document.addEventListener('click', function (e) {
+    if (!document.body.classList.contains('tb-min') || !e.target.closest || !e.target.closest('.tabbar')) return;
+    e.preventDefault(); e.stopPropagation(); hold = Date.now() + 500; set(false);
+  }, true);
+  window.addEventListener('hashchange', function () { set(false); });
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){var hadCtl=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl||!hadCtl)return;rl=true;location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
+})();
 </script></body></html>
