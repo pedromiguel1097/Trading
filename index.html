@@ -1103,6 +1103,15 @@ body[data-tc="taupe"] .tile .ti{justify-content:center;width:100%}
 .al-r small.pos{color:var(--pos)}.al-r small.neg{color:var(--neg)}
 @media (min-width:701px){.acc-list{display:none}}
 @media (max-width:700px){.acc-list~.acc-cards{display:none}.accview{margin:0 auto}.tools select{margin:0 auto}}
+@media (max-width:700px){
+body .acctools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:14px}
+body .acctools .grow{display:none}
+body .acctools .chips{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:6px;scrollbar-width:none;padding-bottom:2px}
+body .acctools .chips::-webkit-scrollbar{display:none}
+body .acctools .chip{flex:none;padding:7px 12px;font-size:12.5px}
+body .acctools select{width:100%;min-width:0;margin:0;height:40px}
+body .acctools .accview{margin:0}
+}
 /* cuaderno */
 .nb{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
 .nb-pages{min-width:0;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--card-line);display:grid;gap:8px}
@@ -1828,7 +1837,7 @@ function vCuentas() {
   var sorters = { manual: function (a, b) { return (a.a.order || 0) - (b.a.order || 0); }, balance: function (a, b) { return b.m.bal - a.m.bal; }, resultado: function (a, b) { return b.m.total - a.m.total; }, hoy: function (a, b) { return a.m.todayPnl - b.m.todayPnl; }, riesgo: function (a, b) { return (a.m.maxLoss === null ? 1e12 : a.m.maxLoss) - (b.m.maxLoss === null ? 1e12 : b.m.maxLoss); } };
   rows = rows.slice().sort(sorters[UI.accSort] || sorters.manual);
   var h = pageHead('Cuentas', CTX.act.length + ' activas · ' + (S.accounts.length - CTX.act.length) + ' archivadas', '<button class="btn ghost" data-act="openPass">Pasar a fondeada</button><button class="btn" data-act="openAcc" data-v="new">' + ico('plus') + 'Nueva cuenta</button>') + demoBanner();
-  h += '<div class="tools"><div class="chips">' + [['activas', 'Activas'], ['funded', 'Fondeadas'], ['challenge', 'Challenges'], ['archivadas', 'Archivadas']].map(function (o) { return '<button class="chip" data-act="accf" data-v="' + o[0] + '" aria-pressed="' + (f === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div><span class="grow"></span><select data-chg="accsort" aria-label="Ordenar">' + [['manual', 'Orden manual'], ['balance', 'Mayor balance'], ['resultado', 'Mayor resultado'], ['hoy', 'Peor hoy'], ['riesgo', 'Menor margen hoy']].map(function (o) { return '<option value="' + o[0] + '"' + (UI.accSort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><span class="seg accview" role="group" aria-label="Vista"><button type="button" data-act="accView" data-v="cards" aria-pressed="' + (S.settings.accView !== 'list') + '">Tarjetas</button><button type="button" data-act="accView" data-v="list" aria-pressed="' + (S.settings.accView === 'list') + '">Lista</button></span></div>';
+  h += '<div class="tools acctools"><div class="chips">' + [['activas', 'Activas'], ['funded', 'Fondeadas'], ['challenge', 'Challenges'], ['archivadas', 'Archivadas']].map(function (o) { return '<button class="chip" data-act="accf" data-v="' + o[0] + '" aria-pressed="' + (f === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div><span class="grow"></span><select data-chg="accsort" aria-label="Ordenar">' + [['manual', 'Orden manual'], ['balance', 'Mayor balance'], ['resultado', 'Mayor resultado'], ['hoy', 'Peor hoy'], ['riesgo', 'Menor margen hoy']].map(function (o) { return '<option value="' + o[0] + '"' + (UI.accSort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><span class="seg accview" role="group" aria-label="Vista"><button type="button" data-act="accView" data-v="cards" aria-pressed="' + (S.settings.accView !== 'list') + '">Tarjetas</button><button type="button" data-act="accView" data-v="list" aria-pressed="' + (S.settings.accView === 'list') + '">Lista</button></span></div>';
   var ready = CTX.act.filter(function (r) { return r.a.kind === 'challenge' && r.m.status.text === 'Objetivo cumplido'; });
   if (ready.length) h += '<div class="banner"><span><b>' + ready.map(function (r) { return esc(r.a.name); }).join(', ') + '</b> ' + (ready.length === 1 ? 'ha cumplido' : 'han cumplido') + ' el objetivo.</span><span class="acts"><button class="btn sm" data-act="openPass" data-v="ready">Pasar a fondeada</button></span></div>';
   if (!rows.length) return h + '<div class="empty">No hay cuentas en esta vista. Crea una con «Nueva cuenta» o importa tu copia desde Datos.</div>';
