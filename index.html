@@ -1219,7 +1219,7 @@ function loadLocal() {
 function save() {
   if (S.demo) return;
   try { localStorage.setItem(LS, JSON.stringify({ accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: S.settings })); } catch (e) {}
-  schedulePush();
+  schedulePush(); sbDirty();
 }
 
 /* ---------- sincronización con la base de datos de la página (si existe) ---------- */
@@ -1229,6 +1229,84 @@ function docsFromState() {
   S.days.forEach(function (d) { var k = 'days-' + String(d.date).slice(0, 7); (byM[k] = byM[k] || []).push(d); });
   Object.keys(byM).forEach(function (k) { out[k] = JSON.stringify({ list: byM[k] }); });
   return out;
+}
+
+/* ---------- nube entre dispositivos (Supabase) ---------- */
+var SB = { url: 'https://jucvrrxbjjuobujgmuup.supabase.co', key: 'sb_publishable_Dmt_0v4HwAN-zx8vqIxUYA_z1WA6Gu9', ses: null, m: { base: '', dirty: false }, st: 'off', last: 0, msg: '', timer: 0, busy: false };
+try { SB.ses = JSON.parse(localStorage.getItem('tc-sb') || 'null'); SB.m = Object.assign(SB.m, JSON.parse(localStorage.getItem('tc-sbm') || '{}')); } catch (e) {}
+if (SB.ses) SB.st = 'ok';
+var SB_LOCAL = ['theme', 'lay', 'tabbar', 'accent', 'notif', 'accView'];
+function sbSaveMeta() { try { localStorage.setItem('tc-sbm', JSON.stringify(SB.m)); } catch (e) {} }
+function sbSaveSes() { try { if (SB.ses) localStorage.setItem('tc-sb', JSON.stringify(SB.ses)); else localStorage.removeItem('tc-sb'); } catch (e) {} }
+function sbFail(e) { var t = String((e && e.message) || e || ''); return /Failed to fetch|NetworkError|Load failed|offline/i.test(t) ? 'Sin conexión con la nube' : t; }
+async function sbCall(path, o) {
+  o = o || {}; var h = { apikey: SB.key, 'Content-Type': 'application/json' };
+  if (o.auth !== false && SB.ses) h.Authorization = 'Bearer ' + SB.ses.access;
+  if (o.prefer) h.Prefer = o.prefer;
+  var r = await fetch(SB.url + path, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined }), j = null;
+  try { j = await r.json(); } catch (e) { j = null; }
+  if (!r.ok) { var m = (j && (j.msg || j.message || j.error_description || j.error)) || ('Error ' + r.status); if (r.status === 404 || (j && j.code === 'PGRST205')) m = 'Falta crear la tabla tc_data: ejecuta el SQL en Supabase'; if (/invalid login|invalid_credentials/i.test(m)) m = 'Email o contraseña incorrectos'; if (/already registered|already been registered/i.test(m)) m = 'Ese email ya tiene cuenta: pulsa Entrar'; if (/at least 6/i.test(m)) m = 'La contraseña necesita al menos 6 caracteres'; throw new Error(m); }
+  return j;
+}
+function sbSetSes(j) { SB.ses = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id, email: j.user.email }; sbSaveSes(); }
+async function sbFresh() {
+  if (!SB.ses) throw new Error('Sin sesión');
+  if (SB.ses.exp - Date.now() < 90000) { var j = await sbCall('/auth/v1/token?grant_type=refresh_token', { method: 'POST', auth: false, body: { refresh_token: SB.ses.refresh } }); sbSetSes(j); }
+}
+function sbPayload() {
+  var set = {}; Object.keys(S.settings).forEach(function (k) { if (SB_LOCAL.indexOf(k) < 0) set[k] = S.settings[k]; });
+  var notes = []; try { notes = JSON.parse(localStorage.getItem('tc-notes') || '[]') || []; } catch (e) {}
+  return { v: 1, accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: set, notes: notes };
+}
+function sbApply(d, ts) {
+  S.demo = false; S.accounts = d.accounts || []; S.days = d.days || []; S.payouts = d.payouts || []; S.expenses = d.expenses || [];
+  var keep = {}; SB_LOCAL.forEach(function (k) { if (S.settings[k] !== undefined) keep[k] = S.settings[k]; }); S.settings = Object.assign({ name: 'Pedro', goal: 0 }, d.settings || {}, keep);
+  try { localStorage.setItem(LS, JSON.stringify({ accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: S.settings })); if (d.notes && d.notes.length) localStorage.setItem('tc-notes', JSON.stringify(d.notes)); } catch (e) {}
+  NB.list = []; SB.m = { base: ts, dirty: false }; sbSaveMeta(); render();
+}
+async function sbPush() {
+  await sbFresh(); var ts = new Date().toISOString();
+  var r = await sbCall('/rest/v1/tc_data?on_conflict=user_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=representation', body: { user_id: SB.ses.uid, data: sbPayload(), updated_at: ts } });
+  SB.m = { base: (r && r[0] && r[0].updated_at) || ts, dirty: false }; sbSaveMeta();
+}
+async function sbSync(manual) {
+  if (!SB.ses || SB.busy) return;
+  SB.busy = true; SB.st = 'busy'; renderChrome();
+  try {
+    await sbFresh();
+    var rows = await sbCall('/rest/v1/tc_data?select=data,updated_at&user_id=eq.' + SB.ses.uid), rem = rows && rows[0], has = !S.demo && (S.accounts.length || S.days.length || S.payouts.length);
+    if (!rem) { if (has) await sbPush(); }
+    else if (SB.m.base === rem.updated_at) { if (SB.m.dirty) await sbPush(); }
+    else if ((!SB.m.dirty && SB.m.base) || !has) { sbApply(rem.data, rem.updated_at); if (manual) toast('Datos descargados de la nube'); }
+    else { sbConflict(rem); }
+    SB.st = 'ok'; SB.msg = ''; SB.last = Date.now(); if (manual) toast('Sincronizado');
+  } catch (e) { SB.st = 'err'; SB.msg = sbFail(e); if (manual) toast(SB.msg); }
+  SB.busy = false; renderChrome(); if (route() === 'datos') render();
+}
+function sbConflict(rem) {
+  openModal('<h2>Hay datos distintos en la nube</h2><p class="sub">Este dispositivo y la nube tienen versiones diferentes. Elige cuál conservar: la otra se sustituirá.</p><div class="foot"><button type="button" class="btn ghost" data-act="sbUseCloud">Usar la nube</button><button type="button" class="btn" data-act="sbUseLocal">Usar este dispositivo</button></div>');
+  SB._rem = rem;
+}
+function sbDirty() { if (!SB.ses || S.demo) return; SB.m.dirty = true; sbSaveMeta(); clearTimeout(SB.timer); SB.timer = setTimeout(function () { sbSync(false); }, 1800); }
+async function sbAuth(kind) {
+  var em = ($('#sb-email') || {}).value, pw = ($('#sb-pass') || {}).value; em = (em || '').trim();
+  if (!em || !pw) return toast('Escribe tu email y una contraseña');
+  try {
+    var j = await sbCall(kind === 'up' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { method: 'POST', auth: false, body: { email: em, password: pw } });
+    if (!j.access_token) { toast('Revisa tu correo para confirmar la cuenta y vuelve a pulsar Entrar'); return; }
+    if (!j.user) j.user = { id: (j.user_id || ''), email: em };
+    sbSetSes(j); SB.st = 'ok'; SB.m = { base: '', dirty: false }; sbSaveMeta(); toast('Sesión iniciada'); await sbSync(true); render();
+  } catch (e) { toast(sbFail(e)); }
+}
+setInterval(function () { if (document.visibilityState === 'visible') sbSync(false); }, 30000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sbSync(false); });
+window.addEventListener('online', function () { sbSync(false); });
+setTimeout(function () { sbSync(false); }, 1500);
+function sbCard() {
+  var stt = SB.st === 'err' ? ['neg', 'Error'] : SB.st === 'busy' ? ['', 'Sincronizando…'] : SB.ses ? ['pos', 'Conectado'] : ['', 'Sin iniciar sesión'];
+  var body = SB.ses ? '<p class="note" style="margin:0 0 12px">Sesión: <b>' + esc(SB.ses.email) + '</b>' + (SB.last ? ' · última sincronización ' + new Date(SB.last).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '') + '.' + (SB.m.dirty ? ' Hay cambios pendientes de subir.' : '') + '</p>' + (SB.msg ? '<p class="status err">' + esc(SB.msg) + '</p>' : '') + '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="sbNow">Sincronizar ahora</button><button class="btn sm ghost" data-act="sbOut">Cerrar sesión</button></div>'
+    : '<p class="note" style="margin:0 0 12px">Entra con el mismo email en cada dispositivo y tus cuentas, días, retiros y notas se mantienen al día. El tema y la barra de abajo se quedan propios de cada dispositivo.</p><div class="fgrid"><label class="f"><span>Email</span><input type="text" id="sb-email" inputmode="email" autocomplete="email" autocapitalize="off"></label><label class="f"><span>Contraseña</span><input type="password" id="sb-pass" autocomplete="current-password" style="width:100%;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)"></label></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-act="sbIn">Entrar</button><button class="btn sm ghost" data-act="sbUp">Crear cuenta</button></div>';
+  return '<div class="card"><div class="chead"><div><h2>Nube entre dispositivos</h2><p class="sub">iPhone y ordenador siempre iguales</p></div><span class="pill ' + stt[0] + '">' + stt[1] + '</span></div>' + body + '</div>';
 }
 function schedulePush() {
   if (!db) return; dirty = true; clearTimeout(pushTimer); pushTimer = setTimeout(doPush, 700);
@@ -1864,7 +1942,7 @@ function renderLive() { var n = $('#news-body'); if (n && route() === 'noticias'
 /* ---------- cuaderno ---------- */
 var NBK = 'tc-notes', NB = { list: [], cur: null };
 function nbLoad() { try { NB.list = JSON.parse(localStorage.getItem(NBK) || '[]') || []; } catch (e) { NB.list = []; } if (!NB.list.length) NB.list = [{ id: 'n' + Date.now(), title: 'Plan de trading', html: '<p>Reglas del día, qué vigilar y qué evitar.</p>', date: ymd(new Date()) }]; if (!NB.cur || !NB.list.some(function (n) { return n.id === NB.cur; })) NB.cur = NB.list[0].id; }
-function nbSave() { try { localStorage.setItem(NBK, JSON.stringify(NB.list)); } catch (e) {} }
+function nbSave() { try { localStorage.setItem(NBK, JSON.stringify(NB.list)); } catch (e) {} sbDirty(); }
 function nbPlain(h) { var d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim(); }
 function vCuaderno() {
   nbLoad(); var c = NB.list.filter(function (n) { return n.id === NB.cur; })[0];
@@ -1900,6 +1978,7 @@ function vDatos() {
     '<div class="card"><div class="chead"><div><h2>Perfil y objetivos</h2></div></div><div class="fgrid"><label class="f"><span>Tu nombre</span><input type="text" id="set-name" value="' + esc(S.settings.name || '') + '" maxlength="40"></label><label class="f"><span>Objetivo mensual (USD)</span><input type="number" id="set-goal" min="0" step="100" value="' + (S.settings.goal || '') + '" placeholder="Ej. 3000"></label></div><div style="margin-top:14px"><button class="btn sm" data-act="saveSettings">Guardar</button></div></div>' +
     '<div class="card"><div class="chead"><div><h2>Avisos</h2><p class="sub">Pérdida diaria, drawdown, inactividad y retiros posibles</p></div><span class="pill ' + (S.settings.notif && notifState() === 'granted' ? 'pos' : '') + '">' + (notifState() === 'unsupported' ? 'No disponible' : S.settings.notif && notifState() === 'granted' ? 'Activados' : notifState() === 'denied' ? 'Bloqueados' : 'Desactivados') + '</span></div><div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"><button class="btn" data-act="notifOn">' + (S.settings.notif && notifState() === 'granted' ? 'Desactivar avisos' : 'Activar avisos') + '</button><button class="btn ghost" data-act="notifTest">Probar aviso</button></div><p class="note">Los avisos llegan mientras la app está abierta o cuando la abres. En iPhone solo funcionan si la añadiste a la pantalla de inicio. Recibirlos con la app cerrada necesita un servidor, y eso se añade junto con la sincronización.</p></div>' +
     '<div class="card"><div class="chead"><div><h2>Sincronización</h2></div><span class="pill ' + (sync.state === 'cloud' ? 'pos' : sync.state === 'error' ? 'neg' : '') + '">' + ({ local: 'Solo este navegador', connecting: 'Conectando', slow: 'Lenta', cloud: 'Activa', error: 'Error' }[sync.state]) + '</span></div><p class="note" style="margin:0">' + st + '</p></div>' +
+    sbCard() +
     '<div class="card"><div class="chead"><div><h2>Asistente con Claude</h2><p class="sub">Para charlar de cualquier tema fuera de la página del iPhone</p></div><span class="pill ' + (aiKey() ? 'pos' : '') + '">' + (aiKey() ? 'Activo' : 'Sin clave') + '</span></div><label class="f"><span>Clave de API de Anthropic</span><input type="password" id="set-key" placeholder="' + (aiKey() ? '•••••••• (guardada en este dispositivo)' : 'sk-ant-…') + '" autocomplete="off"></label><div class="chips" style="margin-top:12px"><button class="btn sm" data-act="saveKey">Guardar clave</button>' + (aiKey() ? '<button class="btn sm ghost" data-act="clearKey">Quitar clave</button>' : '') + '</div><p class="note">Se crea en console.anthropic.com. Se guarda solo en este dispositivo (no se sincroniza). Al preguntar libremente, tu pregunta y un resumen de tus cuentas se envían a Anthropic, y la clave tiene su propio coste de uso.</p></div>' +
     '<div class="card"><div class="chead"><div><h2>Borrar datos</h2><p class="sub">Elimina todas las cuentas, días y retiros de este panel</p></div></div><button class="btn danger sm" data-act="wipe" id="wipe">Borrar todo</button></div>' +
     (S.demo ? '' : '<div class="card"><div class="chead"><div><h2>Datos de ejemplo</h2><p class="sub">Para ver cómo se ve el panel con datos</p></div></div><button class="btn ghost sm" data-act="loadDemo">Cargar ejemplo</button></div>') + '</div>';
@@ -2226,7 +2305,7 @@ function renderChrome() {
   var T = accountsTotals(), g = +S.settings.goal || 0;
   $('#goal').innerHTML = g > 0 ? '<div class="row"><b>Objetivo del mes</b><span class="num">' + Math.max(0, Math.round(T.month / g * 100)) + ' %</span></div><div class="bar"><i style="width:' + Math.max(0, Math.min(100, T.month / g * 100)) + '%"></i></div><div class="row" style="margin-top:6px;opacity:.75"><span class="num">' + money(T.month, true) + '</span><span class="num">de ' + money(g) + '</span></div>' : '<div class="row"><b>Objetivo del mes</b></div><div class="row" style="margin-top:6px;opacity:.8"><span>Aún sin fijar. <a href="#datos">Fijar objetivo</a></span></div>';
   var nm = S.settings.name || 'Trader', ini = nm.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
-  $('#avatar').innerHTML = '<i>' + esc(ini) + '</i><span><b>' + esc(nm) + '</b><small>' + ({ cloud: 'Sincronizado', local: 'Este dispositivo', connecting: 'Conectando…', slow: 'Sincronización lenta', error: 'Sin sincronizar' }[sync.state]) + '</small></span>';
+  $('#avatar').innerHTML = '<i>' + esc(ini) + '</i><span><b>' + esc(nm) + '</b><small>' + (SB.ses ? ({ ok: SB.m.dirty ? 'Subiendo cambios…' : 'Sincronizado', busy: 'Sincronizando…', err: 'Sin sincronizar' }[SB.st] || 'Sincronizado') : { cloud: 'Sincronizado', local: 'Este dispositivo', connecting: 'Conectando…', slow: 'Sincronización lenta', error: 'Sin sincronizar' }[sync.state]) + '</small></span>';
   $('#bell-dot').hidden = !CTX.alerts.some(function (a) { return a.kind === 'bad'; });
   syncTabbar(cur);
 }
@@ -2515,6 +2594,12 @@ var armed = {};
 function twoStep(key, btn, label, fn) { if (armed[key]) { delete armed[key]; fn(); return; } armed[key] = 1; btn.textContent = label; setTimeout(function () { delete armed[key]; if (btn.isConnected) btn.textContent = btn.dataset.l0 || btn.textContent; }, 4000); }
 var ACT = {
   go: function (t) { closeModal(); location.hash = '#' + t.dataset.v; },
+  sbIn: function () { sbAuth('in'); },
+  sbUp: function () { sbAuth('up'); },
+  sbNow: function () { sbSync(true); },
+  sbOut: function () { SB.ses = null; SB.m = { base: '', dirty: false }; SB.st = 'off'; sbSaveSes(); sbSaveMeta(); toast('Sesión cerrada. Los datos siguen en este dispositivo'); render(); },
+  sbUseCloud: function () { var r = SB._rem; closeModal(); if (r) { sbApply(r.data, r.updated_at); toast('Datos de la nube cargados'); } },
+  sbUseLocal: function () { closeModal(); SB.busy = false; sbPush().then(function () { toast('Nube actualizada con este dispositivo'); render(); }).catch(function (e) { toast(sbFail(e)); }); },
   resf: function (t) { UI.resF = t.dataset.v; render(); },
   period: function (t) { UI.period = t.dataset.v; render(); },
   setp: function (t) { UI.period = t.dataset.v; render(); },
