@@ -1218,21 +1218,25 @@ body[data-wall] .sheet h1{text-shadow:0 2px 18px rgba(0,0,0,.45)}
 
 /* barra inferior que se recoge al hacer scroll */
 @media (max-width:700px){
-.tabbar{transition:left .38s var(--ease),right .38s var(--ease),height .38s var(--ease),border-radius .38s var(--ease),opacity .28s var(--ease),transform .34s var(--ease),filter .28s var(--ease)}
-body.tb-min .tabbar{left:calc(50% - 62px);right:calc(50% - 62px);height:54px;border-radius:27px}
-body.tb-min .tabbar .tb-lens{display:none!important}
-body.tb-min .tabbar .tb-items{grid-template-columns:1fr 1fr!important;padding:0 4px!important;align-items:center!important}
-body.tb-min .tabbar .tb-it:not([aria-current]):not(.tb-add){display:none}
-body.tb-min .tabbar .tb-it span:not(.pl){display:none}
-body.tb-min .tabbar .tb-it[aria-current]::before{display:none}
-body.tb-min .tabbar .tb-it svg{width:24px;height:24px}
-body.tb-min .tabbar .tb-add .pl{width:46px;height:46px;transform:translateY(-8px);margin:0}
-body.tb-min .tabbar .tb-add .pl svg{width:23px;height:23px}
-body:not(.tb-min) .tabbar .tb-it{animation:tbIn .35s var(--ease) both}
-body.tb-min .ai-fab{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+.tabbar{transition:left .42s var(--ease),right .42s var(--ease),height .42s var(--ease),border-radius .42s var(--ease),opacity .28s var(--ease),transform .34s var(--ease),filter .28s var(--ease)}
+.tabbar .tb-it{transition:opacity .2s ease,transform .26s var(--ease),color .25s}
+body.tb-min .tabbar .tb-it:not([aria-current]):not(.tb-add){opacity:0;transform:scale(.55);pointer-events:none}
+body.tb-min .tabbar .tb-it span:not(.pl){opacity:0}
+body.tb-min .tabbar .tb-lens{opacity:0;transition:opacity .2s}
+body.tb-min2 .tabbar{left:calc(50% - 62px);right:calc(50% - 62px);height:54px;border-radius:27px}
+body.tb-min2 .tabbar .tb-lens{display:none!important}
+body.tb-min2 .tabbar .tb-items{grid-template-columns:1fr 1fr!important;padding:0 4px!important;align-items:center!important}
+body.tb-min2 .tabbar .tb-it:not([aria-current]):not(.tb-add){display:none}
+body.tb-min2 .tabbar .tb-it span:not(.pl){display:none}
+body.tb-min2 .tabbar .tb-it[aria-current]::before{display:none}
+body.tb-min2 .tabbar .tb-add .pl{width:46px;height:46px;transform:translateY(-8px);margin:0}
+body.tb-min2 .tabbar .tb-add .pl svg{width:23px;height:23px}
+body:not(.tb-min) .tabbar .tb-it{animation:tbIn .45s var(--ease) .12s both}
+body:not(.tb-min) .tabbar .tb-add{animation-delay:0s}
+body.tb-min2 .ai-fab{bottom:calc(76px + env(safe-area-inset-bottom))!important}
 }
-@keyframes tbIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.tabbar{transition:none}body:not(.tb-min) .tabbar .tb-it{animation:none}}
+@keyframes tbIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tabbar,.tabbar .tb-it{transition:none}body:not(.tb-min) .tabbar .tb-it{animation:none}}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sp-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg></div><b>Bienvenido, Trader</b></div>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -3169,17 +3173,24 @@ try{if(matchMedia('(max-width:700px)').matches){var _q=document.querySelector('.
 setTimeout(function () { var e = document.getElementById('splash'); if (e) e.remove(); document.documentElement.classList.remove('opening'); }, 2700);
 
 (function tbCollapse() {
-  var last = window.scrollY || 0, hold = 0, mq = function () { return window.matchMedia('(max-width:700px)').matches; };
-  function set(v) { document.body.classList.toggle('tb-min', v); }
-  window.addEventListener('scroll', function () {
+  var last = window.scrollY || 0, hold = 0, t2 = 0, B = document.body, mq = function () { return window.matchMedia('(max-width:700px)').matches; };
+  function set(v) {
+    clearTimeout(t2);
+    if (v) { B.classList.add('tb-min'); t2 = setTimeout(function () { B.classList.add('tb-min2'); }, 190); }
+    else { B.classList.remove('tb-min'); B.classList.remove('tb-min2'); }
+  }
+  function onScroll() {
     if (!mq()) { set(false); return; }
     var y = window.scrollY || 0;
-    if (y <= 8) set(false);
-    else if (Math.abs(y - last) > 5 && Date.now() > hold && !document.body.classList.contains('menu-open')) set(true);
+    if (y <= 8) { if (B.classList.contains('tb-min')) set(false); }
+    else if (Math.abs(y - last) > 5 && Date.now() > hold && !B.classList.contains('menu-open') && !B.classList.contains('tb-min')) set(true);
     last = y;
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', function (e) { if (e.target !== document && e.target !== document.documentElement && e.target !== B && mq() && e.target.scrollTop > 8 && Date.now() > hold && !B.classList.contains('tb-min') && e.target.closest && e.target.closest('#view')) set(true); }, true);
   document.addEventListener('click', function (e) {
-    if (!document.body.classList.contains('tb-min') || !e.target.closest || !e.target.closest('.tabbar')) return;
+    if (!B.classList.contains('tb-min') || !e.target.closest || !e.target.closest('.tabbar')) return;
+    if (e.target.closest('.tb-add')) return;
     e.preventDefault(); e.stopPropagation(); hold = Date.now() + 500; set(false);
   }, true);
   window.addEventListener('hashchange', function () { set(false); });
