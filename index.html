@@ -1642,6 +1642,13 @@ function queueDetail(r) {
     '<div class="qe"><div class="qeh"><b>Condiciones</b><span>' + (tot ? ok + ' de ' + tot + ' cumplidas' : '') + '</span></div>' + (cl.length ? cl.map(function (x) { return '<div class="qc ' + (x.ok === true ? 'y' : x.ok === false ? 'n' : '') + '"><span class="ck">' + (x.ok === true ? '✓' : x.ok === false ? '!' : '–') + '</span><div><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></div></div>'; }).join('') : '<div class="empty">Esta cuenta no tiene reglas configuradas.</div>') + '</div><div class="qa">' + acts + '</div></div>';
 }
 function vResumen() {
+  var full = CTX.act, fr = CTX.rows, f = UI.resF || 'all';
+  if (f !== 'all') { CTX.act = full.filter(function (r) { return r.a.kind === f; }); CTX.rows = fr.filter(function (r) { return r.a.kind === f; }); }
+  var h; try { h = vResumenBase(); } finally { CTX.act = full; CTX.rows = fr; }
+  var bar = '<div class="tools resf">' + seg('resf', f, [['all', 'Todas'], ['funded', 'Fondeadas'], ['challenge', 'Challenges']]) + '</div>';
+  var i = h.indexOf('<div class="grid k4 hero'); return i < 0 ? bar + h : h.slice(0, i) + bar + h.slice(i);
+}
+function vResumenBase() {
   var T = accountsTotals(), act = CTX.act, fund = act.filter(function (r) { return r.a.kind === 'funded'; }).length, ch = act.length - fund;
   var bk = buckets(UI.period === 'anio' ? 'anio' : UI.period, T.dm), shown = bk.reduce(function (s, b) { return s + b.pnl; }, 0);
   var eligible = act.reduce(function (s, r) { return s + (r.m.status.text === 'Retiro posible' ? r.m.share : 0); }, 0);
@@ -2080,10 +2087,11 @@ function applyAccent() {
 }
 function applyTheme() { var pl = PALS[S.settings.theme] || PAL0; pl.forEach(function (c, i) { PAL[i] = c; }); var b = document.body; b.setAttribute('data-tc', S.settings.theme || 'cristal'); if (/^liquid/.test(S.settings.theme || '')) b.setAttribute('data-gl', '1'); else b.removeAttribute('data-gl'); b.setAttribute('data-lay', S.settings.lay || 'lateral'); b.setAttribute('data-tb', tbStyle()); applyAccent(); }
 function openTheme() {
-  var th = S.settings.theme || 'cristal', ly = S.settings.lay || 'lateral';
+  var th = S.settings.theme || 'cristal', ly = S.settings.lay || 'lateral', om = document.querySelector('#modal .mp'), sc = om ? om.scrollTop : 0;
   openModal('<h2>Temas y diseño</h2><p class="sub">Elige cómo quieres ver el panel. Se guarda en tu cuenta.</p><div class="thm-grid">' + THEMES.map(function (t) { return '<button type="button" class="thm" data-act="setTheme" data-v="' + t[0] + '" aria-pressed="' + (th === t[0]) + '"><span class="pv" style="background:' + t[3] + '"><i style="background:' + t[2] + '"></i><i style="background:' + t[4] + '"></i><i style="background:' + t[4] + '"></i><i style="background:' + t[2] + '"></i></span>' + t[1] + '</button>'; }).join('') + '</div>' +
     '<h2 style="font-size:15px;margin:16px 0 8px">Menú</h2><div class="lay-opts">' + LAYS.map(function (l) { return '<button type="button" class="chip" data-act="setLay" data-v="' + l[0] + '" aria-pressed="' + (ly === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
     '<h2 style="font-size:15px;margin:16px 0 8px">Barra de abajo (móvil)</h2><div class="tbs-opts">' + TBS.map(function (l) { return '<button type="button" class="chip" data-act="setTabbar" data-v="' + l[0] + '" aria-pressed="' + (tbStyle() === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div><div class="foot"><button type="button" class="btn" data-act="closeModal">Listo</button></div>');
+  if (sc) { var nm = document.querySelector('#modal .mp'); if (nm) { nm.style.animation = 'none'; nm.scrollTop = sc; } }
 }
 /* ---------- calendarios: por cuenta y global ---------- */
 UI.cal = { g: '', a: '', f: 'all' };
@@ -2507,6 +2515,7 @@ var armed = {};
 function twoStep(key, btn, label, fn) { if (armed[key]) { delete armed[key]; fn(); return; } armed[key] = 1; btn.textContent = label; setTimeout(function () { delete armed[key]; if (btn.isConnected) btn.textContent = btn.dataset.l0 || btn.textContent; }, 4000); }
 var ACT = {
   go: function (t) { closeModal(); location.hash = '#' + t.dataset.v; },
+  resf: function (t) { UI.resF = t.dataset.v; render(); },
   period: function (t) { UI.period = t.dataset.v; render(); },
   setp: function (t) { UI.period = t.dataset.v; render(); },
   newstab: function (t) { UI.newsTab = t.dataset.v; render(); },
