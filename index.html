@@ -1082,6 +1082,7 @@ body[data-tc="papel"] .card h2,body[data-tc="papel"] .card .sub{text-align:cente
 body[data-tc="papel"] .tools,body[data-tc="papel"] .chips,body[data-tc="papel"] .filt{justify-content:center}
 body[data-tc="papel"] .tile{text-align:center;align-items:center}
 body[data-tc="papel"] .tile .ti{justify-content:center;width:100%}
+}
 @media (max-width:700px){
 body[data-tc="taupe"] .ph{flex-direction:column;align-items:center;text-align:center;gap:14px}
 body[data-tc="taupe"] .ph>div:first-child{width:100%}
@@ -1101,8 +1102,12 @@ body[data-tc="taupe"] .tile .ti{justify-content:center;width:100%}
 .al b{display:block;font-weight:700;font-size:14px}.al small{display:block;color:var(--ink2);font-size:12px;margin-top:1px}
 .al-l b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .al-r small.pos{color:var(--pos)}.al-r small.neg{color:var(--neg)}
-@media (min-width:701px){.acc-list{display:none}}
-@media (max-width:700px){.acc-list~.acc-cards{display:none}.accview{margin:0 auto}.tools select{margin:0 auto}}
+.acc-list~.acc-cards{display:none}
+@media (min-width:701px){
+.al{grid-template-columns:minmax(0,1.6fr) 150px 120px minmax(0,1fr);grid-template-areas:"l b r s";align-items:center;padding:14px 16px}
+.al-r{display:contents}.al-r b{grid-area:b;text-align:right}.al-r small{grid-area:r;text-align:right;font-size:13px;margin:0}
+.al-s{justify-content:flex-end}
+}
 @media (max-width:700px){
 body .acctools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:14px}
 body .acctools .grow{display:none}
