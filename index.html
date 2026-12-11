@@ -1786,6 +1786,12 @@ function demoBanner() { return S.demo ? '<div class="banner"><span>Estás viendo
 function periodLabel(m) { return { dia: 'últimos 30 días', semana: 'últimas 12 semanas', mes: 'últimos 12 meses', anio: 'por año' }[m]; }
 function pageHead(h, p, acts) { return '<div class="ph"><div><h1>' + h + '</h1>' + (p ? '<p>' + p + '</p>' : '') + '</div><div class="acts">' + (acts || '') + '</div></div>'; }
 var BTN_DAY = '<button class="btn" data-act="openDay">' + ico('plus') + 'Registrar día</button>';
+function inactPill(a, m) {
+  var q = m.inact; if (!q || a.archived) return '';
+  if (q.week) return q.wkOk ? '' : '<span class="pill ' + (q.over ? 'neg' : 'warn') + '" title="Inactividad">Sin operar esta semana</span>';
+  var lim = a.inactDays > 0 ? ' / ' + a.inactDays : '';
+  return '<span class="pill ' + (q.over ? 'neg' : (a.inactDays > 0 && q.left <= 2 ? 'warn' : '')) + '" title="Días sin operar' + (a.inactDays > 0 ? ' (límite ' + a.inactDays + ')' : '') + '">' + q.days + lim + ' d sin operar</span>';
+}
 function statusPill(m) { return '<span class="pill ' + m.status.cls + '">' + esc(m.status.text) + '</span>'; }
 function accountsTotals() {
   var act = CTX.act, ids = {}; act.forEach(function (r) { ids[r.a.id] = 1; });
@@ -2003,7 +2009,7 @@ function vCuentas() {
   if (!rows.length) return h + '<div class="empty">No hay cuentas en esta vista. Crea una con «Nueva cuenta» o importa tu copia desde Datos.</div>';
   if (S.settings.accView === 'list') h += '<div class="card acc-list">' + rows.map(function (r) {
     var a = r.a, m = r.m;
-    return '<button type="button" class="al" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="al-l"><b>' + esc(a.name) + '</b><small>' + esc(a.firm || 'Sin empresa') + ' · ' + (a.kind === 'funded' ? 'Fondeada' : 'Challenge') + '</small></span><span class="al-r"><b class="num">' + money(m.bal) + '</b><small class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</small></span><span class="al-s">' + statusPill(m) + (a.kind === 'funded' && !a.archived && m.status.text === 'Retiro posible' ? '<span class="pill pos">Retirar</span>' : '') + '</span></button>';
+    return '<button type="button" class="al" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="al-l"><b>' + esc(a.name) + '</b><small>' + esc(a.firm || 'Sin empresa') + ' · ' + (a.kind === 'funded' ? 'Fondeada' : 'Challenge') + '</small></span><span class="al-r"><b class="num">' + money(m.bal) + '</b><small class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</small></span><span class="al-s">' + inactPill(a, m) + statusPill(m) + (a.kind === 'funded' && !a.archived && m.status.text === 'Retiro posible' ? '<span class="pill pos">Retirar</span>' : '') + '</span></button>';
   }).join('') + '</div>';
   h += '<div class="card acc-cards"><div class="tw"><table><thead><tr><th>Cuenta</th><th>Tipo</th><th class="r">Balance</th><th class="r">Resultado</th><th class="r">Hoy</th><th class="r">Pérdida máx. hoy</th><th>Progreso</th><th>Estado</th><th class="r">Sin operar</th><th></th></tr></thead><tbody>' + rows.map(function (r) {
     var a = r.a, m = r.m, pr = a.kind === 'challenge' && m.target > 0 ? Math.max(0, Math.min(100, m.total / m.target * 100)) : null;
