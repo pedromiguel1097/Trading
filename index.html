@@ -1429,6 +1429,9 @@ button.link{padding:10px 8px;margin:-10px -8px;min-height:40px}
 body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg1,#0b0c10) 8%,transparent);pointer-events:none;z-index:17;transition:opacity .25s}
 body.tb-min2::after,body.dw::after{opacity:0}
 }
+
+body.dw{touch-action:none;overscroll-behavior:none}
+body.dw .side{touch-action:pan-y;overscroll-behavior:contain}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sp-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg></div><b>Bienvenido, Trader</b></div>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -3490,7 +3493,7 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
   var T = 'perspective(1100px) translate3d(min(236px,57vw),0,0) scale(.84) rotateY(-11deg)';
   function geom(sy, r) { var vh = window.innerHeight; main.style.transformOrigin = '50% ' + (sy + vh / 2) + 'px'; main.style.clipPath = 'inset(' + sy + 'px 0 calc(100% - ' + (sy + vh) + 'px) 0 round ' + r + 'px)'; main.style.backgroundPosition = '0 ' + sy + 'px'; }
   function lock() { if (window.scrollY !== saved && location.hash === from) window.scrollTo(0, saved); }
-  function stop(e) { if (!e.target.closest || !e.target.closest('.side')) { if (e.cancelable) e.preventDefault(); } }
+  function stop(e) { var sd = e.target.closest && e.target.closest('.side'); if (sd && sd.scrollHeight > sd.clientHeight + 2) return; if (e.cancelable) e.preventDefault(); }
   function open() {
     if (on && closing) { closing = false; clearTimeout(tm); var sy2 = saved; if (!tap) { tap = document.createElement('div'); tap.id = 'dwtap'; tap.addEventListener('click', function (e) { e.preventDefault(); B.classList.remove('menu-open'); }); B.appendChild(tap); } B.classList.add('dw-in'); geom(sy2, 38); main.style.transform = T; return; }
     if (on || !mq()) return; main = document.querySelector('.app>.main'); if (!main) return; on = true; clearTimeout(tm);
