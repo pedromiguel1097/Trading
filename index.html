@@ -2802,16 +2802,18 @@ function renderChrome() {
   document.addEventListener('touchstart', function (e) {
     g = null; if (!mq() || e.touches.length !== 1) return; var t = e.touches[0], tg = e.target, m = document.getElementById('modal');
     if (m && !m.hidden) return; if (tg.closest && tg.closest('input,textarea,select,.evsvg,.nb-tb,.ai-pop,.seg')) return;
-    var open = B.classList.contains('menu-open'), edge = t.clientX <= 34, r = route();
-    if (open) { g = { x: t.clientX, y: t.clientY, open: true }; return; }
-    if (edge || !hs(tg)) g = { x: t.clientX, y: t.clientY, open: false };
+    var open = B.classList.contains('menu-open'), edge = t.clientX <= 34;
+    if (open) { g = { x: t.clientX, y: t.clientY, open: true, sy: window.scrollY, h: false }; return; }
+    if (edge || !hs(tg)) g = { x: t.clientX, y: t.clientY, open: false, sy: window.scrollY, h: false };
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
     if (!g) return; var t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (Math.abs(dy) > 26 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
-    if (!g.open && dx > 62 && dx > Math.abs(dy) * 1.8) { g = null; B.classList.add('menu-open'); }
-    else if (g.open && dx < -62 && -dx > Math.abs(dy) * 1.8) { g = null; B.classList.remove('menu-open'); }
-  }, { passive: true });
+    if (!g.h) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g = null; return; } if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.5) g.h = true; }
+    if (g.h && e.cancelable) e.preventDefault();
+    if (!g.h) return;
+    if (!g.open && dx > 62) { var y0 = g.sy; g = null; B.classList.add('menu-open'); window.scrollTo(0, y0); }
+    else if (g.open && dx < -62) { var y1 = g.sy; g = null; B.classList.remove('menu-open'); window.scrollTo(0, y1); }
+  }, { passive: false });
   document.addEventListener('touchend', function () { g = null; }, { passive: true });
 })();
 /* ---------- arrastrar hacia abajo para cerrar hojas (Más y ventanas) ---------- */
