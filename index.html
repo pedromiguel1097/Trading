@@ -2811,8 +2811,8 @@ function renderChrome() {
     if (!g.h) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { g = null; return; } if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.5) g.h = true; }
     if (g.h && e.cancelable) e.preventDefault();
     if (!g.h) return;
-    if (!g.open && dx > 62) { var y0 = g.sy; g = null; B.classList.add('menu-open'); window.scrollTo(0, y0); }
-    else if (g.open && dx < -62) { var y1 = g.sy; g = null; B.classList.remove('menu-open'); window.scrollTo(0, y1); }
+    if (!g.open && dx > 62) { var y0 = g.sy; g = null; window.__menuSy = y0; B.classList.add('menu-open'); window.scrollTo(0, y0); }
+    else if (g.open && dx < -62) { g = null; B.classList.remove('menu-open'); }
   }, { passive: false });
   document.addEventListener('touchend', function () { g = null; }, { passive: true });
 })();
@@ -3435,9 +3435,9 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
 
 /* menú lateral con empuje 3D */
 (function pushDrawer() {
-  var B = document.body, push = null, tm = 0, from = '', mq = function () { return window.matchMedia('(max-width:700px)').matches; };
+  var B = document.body, push = null, tm = 0, from = '', saved = 0, mq = function () { return window.matchMedia('(max-width:700px)').matches; };
   function open() {
-    if (push || !mq()) return; var sy = window.scrollY || 0, cs = getComputedStyle(B), app = document.querySelector('.app'); if (!app) return;
+    if (push || !mq()) return; var sy = window.__menuSy != null ? window.__menuSy : (window.scrollY || 0); window.__menuSy = null; saved = sy; if (Math.abs((window.scrollY || 0) - sy) > 1) window.scrollTo(0, sy); var _unused = 0, cs = getComputedStyle(B), app = document.querySelector('.app'); if (!app) return;
     from = location.hash; push = document.createElement('div'); push.id = 'push'; push.style.backgroundColor = cs.backgroundColor; push.style.backgroundImage = cs.backgroundImage;
     var w = document.getElementById('wall'); if (w) push.appendChild(w.cloneNode(true));
     var a = app.cloneNode(true), sd = a.querySelector('.side'); if (sd) sd.remove(); a.style.cssText += ';position:absolute;left:0;right:0;top:' + (-sy) + 'px;margin:0'; push.appendChild(a);
@@ -3446,8 +3446,8 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
     B.classList.add('dw', 'dw-x'); void push.offsetWidth; B.classList.add('dw-in');
   }
   function close() {
-    if (!push || !B.classList.contains('dw-in')) return; clearTimeout(tm); B.classList.remove('dw-in'); var p = push, changed = from !== location.hash;
-    tm = setTimeout(function () { if (p.parentNode) p.remove(); if (push === p) push = null; B.classList.remove('dw'); setTimeout(function () { if (!B.classList.contains('dw')) B.classList.remove('dw-x'); }, 120); if (changed) { var v = document.getElementById('view'); if (v) { v.classList.remove('pg-in'); void v.offsetWidth; v.classList.add('pg-in'); } } }, 520);
+    if (!push || !B.classList.contains('dw-in')) return; clearTimeout(tm); B.classList.remove('dw-in'); var p = push, changed = from !== location.hash; if (!changed && Math.abs((window.scrollY || 0) - saved) > 1) window.scrollTo(0, saved);
+    tm = setTimeout(function () { if (p.parentNode) p.remove(); if (push === p) push = null; if (!changed && Math.abs((window.scrollY || 0) - saved) > 1) window.scrollTo(0, saved); B.classList.remove('dw'); setTimeout(function () { if (!B.classList.contains('dw')) B.classList.remove('dw-x'); }, 120); if (changed) { var v = document.getElementById('view'); if (v) { v.classList.remove('pg-in'); void v.offsetWidth; v.classList.add('pg-in'); } } }, 520);
   }
   new MutationObserver(function () { var m = B.classList.contains('menu-open'); if (m) { if (!push || !B.classList.contains('dw-in')) { clearTimeout(tm); if (push && !B.classList.contains('dw')) { push.remove(); push = null; } open(); if (push && !B.classList.contains('dw-in')) B.classList.add('dw-in'); } } else if (push) close(); }).observe(B, { attributes: true, attributeFilter: ['class'] });
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){var hadCtl=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl||!hadCtl)return;rl=true;location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
