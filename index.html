@@ -1424,7 +1424,8 @@ var $$ = function (s, r) { return Array.prototype.slice.call((r || document).que
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
 /* ---------- iconos ---------- */
-var IC = { book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6',
+var IC = { box: 'M3 7h18v4H3zM5 11v8h14v-8M10 15h4',
+  book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6',
   home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   chart: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
   layers: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
@@ -1928,7 +1929,7 @@ function nextHigh() { var n = Date.now(); return NEWS.ff.filter(function (e) { r
 function highToday() { return NEWS.ff.filter(function (e) { return e.imp === 'high' && e.cur === 'USD' && ymd(new Date(e.t)) === TODAY; }).length; }
 
 /* ---------- vistas ---------- */
-var ROUTES = ['resumen', 'estadisticas', 'calendario', 'cuentas', 'cuenta', 'empresas', 'retiros', 'costes', 'noticias', 'riesgo', 'datos', 'cuaderno'];
+var ROUTES = ['archivadas', 'resumen', 'estadisticas', 'calendario', 'cuentas', 'cuenta', 'empresas', 'retiros', 'costes', 'noticias', 'riesgo', 'datos', 'cuaderno'];
 function route() { var h = (location.hash || '').slice(1); return ROUTES.indexOf(h) >= 0 ? h : 'resumen'; }
 function seg(act, cur, opts) { return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-act="' + act + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
 function tile(ic, v, l, s, cls, pill, viz) { return '<div class="tile' + (viz ? ' hv' : '') + '">' + (viz ? '<div class="tviz">' + viz + '</div>' : '') + '<div class="tl" style="display:contents"><div class="ti"><span class="ic">' + ico(ic) + '</span>' + (pill || '') + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="l">' + l + '</div><div class="s">' + s + '</div></div></div>'; }
@@ -2158,6 +2159,16 @@ function accHero(r, i) {
     '<span class="ah-t"><i></i>' + (a.kind === 'funded' ? 'Fondeada' : 'Challenge') + '</span><span class="ah-s num ' + sgn(m.total) + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span>' +
     '<span class="ah-b"><b class="num">' + money(m.bal) + '</b><em class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</em><span class="ah-n">' + esc(a.name) + ' <small>' + esc(a.firm || 'Sin empresa') + '</small></span><span class="ah-m">' + statusPill(m) + inactPill(a, m) + '<small class="num">Hoy ' + money(m.todayPnl, true) + '</small></span></span></button>';
 }
+function vArchivadas() {
+  var rows = CTX.rows.filter(function (r) { return r.a.archived; }).sort(function (a, b) { return (a.a.order || 0) - (b.a.order || 0); });
+  var h = pageHead('Archivadas', rows.length + (rows.length === 1 ? ' cuenta archivada' : ' cuentas archivadas') + ' · tus datos siguen guardados', '') + demoBanner();
+  if (!rows.length) return h + '<div class="empty">No tienes cuentas archivadas. Al archivar una cuenta desde su ficha, aparece aquí con todo su historial, y puedes volver a activarla cuando quieras.</div>';
+  h += '<div class="card acc-list" style="display:block">' + rows.map(function (r) {
+    var a = r.a, m = r.m, nd = S.days.filter(function (d) { return d.acc === a.id; }).length;
+    return '<div class="al-wrap" style="display:flex;align-items:center;gap:8px"><button type="button" class="al" style="flex:1;min-width:0" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="al-l"><b>' + esc(a.name) + '</b><small>' + esc(a.firm || 'Sin empresa') + ' · ' + (a.kind === 'funded' ? 'Fondeada' : 'Challenge') + ' · ' + nd + (nd === 1 ? ' día' : ' días') + '</small></span><span class="al-r"><b class="num">' + money(m.bal) + '</b><small class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</small></span></button><button type="button" class="btn ghost sm" data-act="archAcc" data-v="' + esc(a.id) + '">Reactivar</button></div>';
+  }).join('') + '</div><p class="note" style="margin:10px 4px 0">Archivar no borra nada: los días, retiros y costes de la cuenta se conservan. Pulsa una cuenta para ver su detalle.</p>';
+  return h;
+}
 function vCuentas() {
   var f = UI.accFilter, rows = CTX.rows.filter(function (r) { return f === 'archivadas' ? r.a.archived : !r.a.archived && (f === 'activas' || (f === 'funded' && r.a.kind === 'funded') || (f === 'challenge' && r.a.kind === 'challenge')); });
   var sorters = { manual: function (a, b) { return (a.a.order || 0) - (b.a.order || 0); }, balance: function (a, b) { return b.m.bal - a.m.bal; }, resultado: function (a, b) { return b.m.total - a.m.total; }, hoy: function (a, b) { return a.m.todayPnl - b.m.todayPnl; }, riesgo: function (a, b) { return (a.m.maxLoss === null ? 1e12 : a.m.maxLoss) - (b.m.maxLoss === null ? 1e12 : b.m.maxLoss); } };
@@ -2185,7 +2196,7 @@ function vCuenta() {
   var rr = a.rules[a.kind] || RR({}), dt = { static: 'estático', trailing: 'trailing', trailing_lock: 'trailing con tope' }[rr.ddType] || rr.ddType;
   var rules = [rr.tgt > 0 ? 'Objetivo de beneficio ' + money(rr.tgt) : '', rr.day > 0 ? 'Pérdida diaria máxima ' + money(rr.day) + ' (no pierde la cuenta, solo cierra el día)' : '', rr.dd > 0 ? 'Drawdown ' + money(rr.dd) + ' · ' + dt + (rr.ddType === 'trailing_lock' ? ', se detiene en inicial + ' + money(rr.lock) : '') : '', rr.cons > 0 ? 'Consistencia: mejor día máximo ' + pct(rr.cons) + ' del beneficio' : '', rr.minDays > 0 ? 'Mínimo ' + rr.minDays + ' días de trading' + (a.kind === 'funded' ? ' (llevas ' + m.cActive + ' desde el último retiro)' : '') : '', rr.winDays > 0 ? 'Retiro: ' + rr.winDays + ' días ganadores de al menos ' + money(rr.winMin) + ' (llevas ' + m.winCount + ')' : '', rr.cycGoal > 0 ? 'Beneficio mínimo para retirar ' + money(rr.cycGoal) + ' (llevas ' + money(Math.max(0, m.cycTotal)) + ')' : '', rr.payMin > 0 ? 'Retiro mínimo ' + money(rr.payMin) : '', rr.inact > 0 ? 'Inactividad máxima ' + rr.inact + ' días' : '', rr.split > 0 && a.kind === 'funded' ? 'Tu reparto ' + pct(rr.split) : ''].filter(Boolean);
   var al = alertsFor(a, m), pays = S.payouts.filter(function (p) { return p.acc === a.id; });
-  var h = '<div style="margin-bottom:10px"><button class="link" data-act="go" data-v="cuentas">‹ Cuentas</button></div>' + pageHead(esc(a.name), esc(a.firm || 'Sin empresa') + ' · ' + money(a.size) + ' · ' + (a.kind === 'funded' ? 'Fondeada' + (a.passedOn ? ' desde el ' + fD(a.passedOn) : '') : 'Challenge') + (a.archived ? ' · archivada' : ''),
+  var h = '<div style="margin-bottom:10px"><button class="link" data-act="go" data-v="' + (a.archived ? 'archivadas' : 'cuentas') + '">‹ ' + (a.archived ? 'Archivadas' : 'Cuentas') + '</button></div>' + pageHead(esc(a.name), esc(a.firm || 'Sin empresa') + ' · ' + money(a.size) + ' · ' + (a.kind === 'funded' ? 'Fondeada' + (a.passedOn ? ' desde el ' + fD(a.passedOn) : '') : 'Challenge') + (a.archived ? ' · archivada' : ''),
     (a.kind === 'challenge' && !a.archived ? '<button class="btn ghost" data-act="openPass" data-v="' + esc(a.id) + '">Pasar a fondeada</button>' : '') + '<button class="btn ghost" data-act="openAcc" data-v="' + esc(a.id) + '">Editar</button><button class="btn ghost" data-act="archAcc" data-v="' + esc(a.id) + '">' + (a.archived ? 'Restaurar' : 'Archivar') + '</button>' + (a.kind === 'funded' && m.status.text === 'Retiro posible' ? '<button class="btn ghost" data-act="openPayout" data-v="' + esc(a.id) + '">Registrar retiro</button>' : '') + '<button class="btn" data-act="openDay" data-v="' + esc(a.id) + '">' + ico('plus') + 'Registrar día</button>');
   h += '<div class="grid k4" style="margin-bottom:16px">' + tile('cash', money(m.bal), 'Balance', 'Inicial ' + money(a.size)) + tile('trend', money(m.total, true), 'Resultado', 'Hoy ' + money(m.todayPnl, true), sgn(m.total), statusPill(m)) +
     tile('shield', m.breach ? 'Violada' : m.maxLoss === null ? 'sin límite' : money(m.maxLoss), 'Pérdida máx. hoy', m.ddBuffer === null ? 'Sin drawdown configurado' : 'Colchón de drawdown ' + money(m.ddBuffer), m.breach || m.dailyHit ? 'neg' : '') +
@@ -2673,10 +2684,10 @@ function openCalDay(who, date) {
   var pay = who === 'a' ? S.payouts.filter(function (p) { return p.acc === UI.acc && p.date === date; }) : [];
   openModal('<h2 style="text-transform:capitalize">' + fDL(date) + '</h2><p class="sub">Resultado del día: <b class="' + sgn(v.pnl) + '">' + money(v.pnl, true) + '</b> · ' + v.trades + ' operaciones' + (who === 'g' ? ' · ' + v.n + (v.n === 1 ? ' cuenta' : ' cuentas') : '') + '</p><div class="tw"><table><thead><tr><th>Cuenta</th><th class="r">Op.</th><th class="r">Resultado</th><th>Nota</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (pay.length ? '<p class="note">Retiro ese día: ' + money(pay.reduce(function (s, p) { return s + p.amount; }, 0)) + '</p>' : '') + '<div class="foot"><button type="button" class="btn ghost" data-act="closeModal">Cerrar</button></div>');
 }
-var VIEWS = { resumen: vResumen, estadisticas: vStats, calendario: vCalendario, cuentas: vCuentas, cuenta: vCuenta, empresas: vEmpresas, retiros: vRetiros, costes: vCostes, noticias: vNoticias, riesgo: vRiesgo, datos: vDatos, cuaderno: vCuaderno };
+var VIEWS = { resumen: vResumen, estadisticas: vStats, calendario: vCalendario, cuentas: vCuentas, cuenta: vCuenta, empresas: vEmpresas, retiros: vRetiros, costes: vCostes, noticias: vNoticias, riesgo: vRiesgo, datos: vDatos, cuaderno: vCuaderno, archivadas: vArchivadas };
 
 /* ---------- estructura: menú, resumen lateral ---------- */
-var NAV = [['Panel', [['resumen', 'Resumen', 'home'], ['estadisticas', 'Estadísticas', 'chart'], ['calendario', 'Calendario', 'cal']]], ['Cuentas', [['cuentas', 'Cuentas', 'layers'], ['empresas', 'Empresas', 'build'], ['retiros', 'Retiros', 'cash'], ['costes', 'Costes', 'tag']]], ['Mercado', [['noticias', 'Noticias', 'news']]], ['Control', [['riesgo', 'Riesgo y alertas', 'shield'], ['datos', 'Datos y ajustes', 'sliders']]]];
+var NAV = [['Panel', [['resumen', 'Resumen', 'home'], ['estadisticas', 'Estadísticas', 'chart'], ['calendario', 'Calendario', 'cal']]], ['Cuentas', [['cuentas', 'Cuentas', 'layers'], ['archivadas', 'Archivadas', 'box'], ['empresas', 'Empresas', 'build'], ['retiros', 'Retiros', 'cash'], ['costes', 'Costes', 'tag']]], ['Mercado', [['noticias', 'Noticias', 'news']]], ['Control', [['riesgo', 'Riesgo y alertas', 'shield'], ['datos', 'Datos y ajustes', 'sliders']]]];
 if (TC_PHOTO) NAV.splice(1, 0, ['Notas', [['cuaderno', 'Cuaderno', 'book']]]);
 /* ---------- celebraciones y avisos ---------- */
 function celebrate(kind, title, sub, amount) {
@@ -2738,7 +2749,7 @@ function avStyle() { var p = avGet(); return p ? ' style="background-image:url('
 function renderChrome() {
   if (!CTX) return;
   var cur = route() === 'cuenta' ? 'cuentas' : route(), bad = CTX.alerts.filter(function (a) { return a.kind !== 'ok'; }).length, elig = CTX.act.filter(function (r) { return r.m.status.text === 'Retiro posible'; }).length, hi = highToday();
-  var badges = { cuentas: [CTX.act.length, ''], retiros: [elig, ''], noticias: [hi, hi ? 'warn' : ''], riesgo: [bad, CTX.alerts.some(function (a) { return a.kind === 'bad'; }) ? 'bad' : 'warn'] };
+  var badges = { cuentas: [CTX.act.length, ''], archivadas: [S.accounts.length - CTX.act.length, ''], retiros: [elig, ''], noticias: [hi, hi ? 'warn' : ''], riesgo: [bad, CTX.alerts.some(function (a) { return a.kind === 'bad'; }) ? 'bad' : 'warn'] };
   $('#nav').innerHTML = NAV.map(function (g) { return '<div class="grp">' + g[0] + '</div>' + g[1].map(function (i) { var b = badges[i[0]]; return '<a href="#' + i[0] + '" title="' + i[1] + '"' + (cur === i[0] ? ' aria-current="page"' : '') + '>' + ico(i[2]) + '<span>' + i[1] + '</span>' + (b && b[0] ? '<span class="badge ' + b[1] + '">' + b[0] + '</span>' : '') + '</a>'; }).join(''); }).join('');
   var T = accountsTotals(), g = +S.settings.goal || 0;
   $('#goal').innerHTML = g > 0 ? '<div class="row"><b>Objetivo del mes</b><span class="num">' + Math.max(0, Math.round(T.month / g * 100)) + ' %</span></div><div class="bar"><i style="width:' + Math.max(0, Math.min(100, T.month / g * 100)) + '%"></i></div><div class="row" style="margin-top:6px;opacity:.75"><span class="num">' + money(T.month, true) + '</span><span class="num">de ' + money(g) + '</span></div>' : '<div class="row"><b>Objetivo del mes</b></div><div class="row" style="margin-top:6px;opacity:.8"><span>Aún sin fijar. <a href="#datos">Fijar objetivo</a></span></div>';
@@ -3203,7 +3214,7 @@ window.addEventListener('hashchange', function () { document.body.classList.remo
 /* ---------- búsqueda ---------- */
 $('#q').addEventListener('input', function () {
   var q = this.value.trim().toLowerCase(), box = $('#qres'); if (!q) { box.hidden = true; return; }
-  var secs = [['resumen', 'Resumen'], ['estadisticas', 'Estadísticas'], ['calendario', 'Calendario'], ['cuentas', 'Cuentas'], ['empresas', 'Empresas'], ['retiros', 'Retiros'], ['costes', 'Costes'], ['noticias', 'Noticias'], ['riesgo', 'Riesgo y alertas'], ['datos', 'Datos y ajustes']].filter(function (s) { return s[1].toLowerCase().indexOf(q) >= 0; });
+  var secs = [['resumen', 'Resumen'], ['estadisticas', 'Estadísticas'], ['calendario', 'Calendario'], ['cuentas', 'Cuentas'], ['archivadas', 'Archivadas'], ['empresas', 'Empresas'], ['retiros', 'Retiros'], ['costes', 'Costes'], ['noticias', 'Noticias'], ['riesgo', 'Riesgo y alertas'], ['datos', 'Datos y ajustes']].filter(function (s) { return s[1].toLowerCase().indexOf(q) >= 0; });
   var accs = S.accounts.filter(function (a) { return (a.name + ' ' + (a.firm || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
   var firms = {}; S.accounts.forEach(function (a) { if ((a.firm || '').toLowerCase().indexOf(q) >= 0) firms[a.firm] = 1; });
   var QACTS = [['Registrar día', 'openDay'], ['Registrar retiro', 'openPayout'], ['Registrar gasto', 'openExpense'], ['Pasar cuenta a fondeada', 'openPass'], ['Cambiar tema', 'openTheme']], actHtml = QACTS.filter(function (x) { return (x[1] !== 'openPayout' || CTX.act.some(function (r) { return r.m.status.text === 'Retiro posible'; })) && x[0].toLowerCase().indexOf(q) >= 0 || (q.length > 3 && ('registrar ' + x[0].toLowerCase()).indexOf(q) >= 0); }).map(function (x) { return '<button type="button" data-act="' + x[1] + '">' + x[0] + '<small>Acción</small></button>'; }).join('');
