@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Trading Control</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a55"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trading"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}html,body{margin:0}
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Trading Control</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a55"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trading"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}html,body{margin:0}
 /* Layout: menú lateral de cristal + hoja principal translúcida con tarjetas, como en las capturas */
 :root{
   --ink:#0d2644; --ink2:rgba(13,38,68,.62); --ink3:rgba(13,38,68,.42);
@@ -1319,6 +1319,43 @@ body[data-tb="pastillas"].tb-min2 .tabbar .tb-add span:not(.pl){display:none!imp
 body[data-tb="pastillas"] .ai-fab{bottom:calc(88px + env(safe-area-inset-bottom))!important}
 body[data-tb="pastillas"].tb-min .ai-fab{bottom:calc(18px + env(safe-area-inset-bottom))!important}
 }
+
+/* empuje 3D del menú (móvil) */
+#push{display:none}
+@media (max-width:700px){
+#push{display:block;position:fixed;inset:0;z-index:30;overflow:hidden;transform-origin:50% 50%;will-change:transform;background-size:cover;transition:transform .55s cubic-bezier(.2,.9,.25,1),border-radius .55s,box-shadow .55s;transform:none;border-radius:0}
+#push *{animation:none!important}
+#push .ah-ln,#push .evl{stroke-dashoffset:0!important}
+#push .tb-it{opacity:1!important;transform:none}
+body.dw-in #push{transform:perspective(1100px) translate3d(min(236px,57vw),0,0) scale(.84) rotateY(-11deg);border-radius:38px;box-shadow:-24px 36px 70px rgba(0,0,0,.55);cursor:pointer}
+body.dw{background:#0b0c10!important;background-image:none!important}
+body.dw>.app>.main,body.dw>.tabbar,body.dw>.ai-fab,body.dw>#wall{visibility:hidden}
+body.dw .scrim{display:none!important}
+body.dw .side{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;max-height:none!important;height:auto!important;border-radius:0!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;z-index:5;overflow:auto!important;padding:calc(54px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))!important;gap:0!important;color:#f3f1ec;--side-ink:#f3f1ec;--side-ink2:rgba(243,241,236,.62);--side-line:rgba(255,255,255,.14);--ink:#f3f1ec;--ink2:rgba(243,241,236,.66);--ink3:rgba(243,241,236,.45)}
+body.dw .side::before{display:none}
+body.dw .side .brand{padding:0 8px 22px!important}
+body.dw .side .brand *{color:#f3f1ec}
+body.dw .side .nav{display:flex!important;flex-direction:column;gap:4px!important;max-width:200px}
+body.dw .side .nav .grp{display:none!important}
+body.dw .side .nav a{flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:14px!important;padding:13px 14px!important;border-radius:16px!important;text-align:left;border:0!important;background:none!important;box-shadow:none!important;font-size:16.5px!important;color:rgba(243,241,236,.82)!important;opacity:0;transform:translateX(-14px);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.9,.25,1),background .2s}
+body.dw-in .side .nav a{opacity:1;transform:none}
+body.dw-in .side .nav a:nth-child(2){transition-delay:.04s}body.dw-in .side .nav a:nth-child(3){transition-delay:.08s}body.dw-in .side .nav a:nth-child(4){transition-delay:.12s}body.dw-in .side .nav a:nth-child(5){transition-delay:.16s}body.dw-in .side .nav a:nth-child(6){transition-delay:.2s}body.dw-in .side .nav a:nth-child(n+7){transition-delay:.24s}
+body.dw .side .nav a svg{width:21px!important;height:21px!important;padding:0!important;background:none!important;border-radius:0;color:inherit!important;stroke-width:1.8}
+body.dw .side .nav a[aria-current="page"]{background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;color:#fff!important;font-weight:700}
+body.dw .side .nav a>span:not(.badge){max-width:none;overflow:visible}
+body.dw .side .nav .badge{position:static;margin:0 0 0 auto;background:rgba(255,255,255,.16);color:#fff}
+body.dw .side .goal{margin-top:auto;max-width:200px;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:18px!important;color:#f3f1ec;box-shadow:none!important}
+}
+/* Noche de cristal */
+body[data-nt]{--accent:#f2a65a;--accent2:#ffd199;--link:#ffd199;--bg1:#07090d;--card:rgba(255,255,255,.06);--card-line:rgba(255,255,255,.1);--side-solid:rgba(20,24,33,.74);--on-dark:#1a1208;background:radial-gradient(900px 620px at 88% -8%,rgba(72,122,214,.38),transparent 62%),radial-gradient(760px 520px at -12% 42%,rgba(242,166,90,.17),transparent 62%),radial-gradient(700px 500px at 100% 100%,rgba(60,90,160,.18),transparent 60%),#07090d!important}
+body[data-nt] .card,body[data-nt] .tile,body[data-nt] .goal{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.11)!important;border-radius:26px!important;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 40px rgba(0,0,0,.38)!important}
+body[data-nt] .tile.inv{background:linear-gradient(150deg,rgba(242,166,90,.4),rgba(242,166,90,.07))!important;color:#fff}
+body[data-nt] .tile.hi{background:linear-gradient(150deg,#f2a65a,#d9803a)!important;color:#1a1208!important}
+body[data-nt] .evcard{background:linear-gradient(165deg,rgba(96,154,238,.55),rgba(42,66,132,.36))!important}
+body[data-nt] .sheet h1,body[data-nt] .sheet>.ph h1{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:2.15em;letter-spacing:-.4px;line-height:1.05}
+body[data-nt] .ah{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.11);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+body[data-nt] .ah-n small,body[data-nt] .ah-m small{opacity:.7}
+body[data-nt] .btn:not(.ghost):not(.sm),body[data-nt] .btn.pri{color:#1a1208}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sp-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg></div><b>Bienvenido, Trader</b></div>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -2420,11 +2457,11 @@ function vCostes() {
   return h;
 }
 /* ---------- temas y diseño del menú ---------- */
-var THEMES = [['ios', 'iOS claro', '#007aff', '#f2f2f7', '#34c759'], ['iosn', 'iOS oscuro', '#0a84ff', '#000000', '#30d158'], ['liquid', 'Liquid Glass', '#2f7bff', '#c9d8f3', '#c8a2ff'], ['liquids', 'Liquid atardecer', '#ff6a3d', '#ffd9c2', '#ff7aa8'], ['liquidn', 'Liquid Glass noche', '#5a9bff', '#1b2350', '#b794ff'], ['liquida', 'Liquid aurora', '#2fe0b0', '#0a2a3c', '#7c5cff'], ['cristal', 'Cristal azul', '#2f9bf0', '#14588f', '#cfe6f7'], ['grafito', 'Grafito verde', '#2fd68a', '#0b0c0d', '#f1f3f2'], ['spectra', 'Spectra oscuro', '#9b5cf6', '#08080c', '#e5509b'], ['oceano', 'Océano oscuro', '#2dd4bf', '#05141a', '#38bdf8'], ['salvia', 'Salvia claro', '#2e7d5b', '#e9ede8', '#7bc4a0'], ['arena', 'Arena clara', '#e07a3f', '#efe8df', '#f2b27f'], ['papel', 'Papel crema', '#1b1b1b', '#ebe7df', '#8d867a'], ['marfil', 'Marfil blanco', '#1b1b1b', '#e9e3da', '#ffffff'], ['taupe', 'Taupe y tomate', '#FF6347', '#483C32', '#F7E7CE']];
+var THEMES = [['ios', 'iOS claro', '#007aff', '#f2f2f7', '#34c759'], ['iosn', 'iOS oscuro', '#0a84ff', '#000000', '#30d158'], ['liquid', 'Liquid Glass', '#2f7bff', '#c9d8f3', '#c8a2ff'], ['liquids', 'Liquid atardecer', '#ff6a3d', '#ffd9c2', '#ff7aa8'], ['liquidn', 'Liquid Glass noche', '#5a9bff', '#1b2350', '#b794ff'], ['liquida', 'Liquid aurora', '#2fe0b0', '#0a2a3c', '#7c5cff'], ['cristal', 'Cristal azul', '#2f9bf0', '#14588f', '#cfe6f7'], ['grafito', 'Grafito verde', '#2fd68a', '#0b0c0d', '#f1f3f2'], ['spectra', 'Spectra oscuro', '#9b5cf6', '#08080c', '#e5509b'], ['oceano', 'Océano oscuro', '#2dd4bf', '#05141a', '#38bdf8'], ['salvia', 'Salvia claro', '#2e7d5b', '#e9ede8', '#7bc4a0'], ['arena', 'Arena clara', '#e07a3f', '#efe8df', '#f2b27f'], ['papel', 'Papel crema', '#1b1b1b', '#ebe7df', '#8d867a'], ['marfil', 'Marfil blanco', '#1b1b1b', '#e9e3da', '#ffffff'], ['noche', 'Noche de cristal', '#f2a65a', '#07090d', '#5e98eb'], ['taupe', 'Taupe y tomate', '#FF6347', '#483C32', '#F7E7CE']];
 var LAYS = [['lateral', 'Menú lateral'], ['iconos', 'Solo iconos'], ['superior', 'Barra superior']];
 var PALS = { grafito: ['#2fd68a', '#f5c542', '#7aa2ff', '#ff7a7a', '#b28cff', '#4cc3d9', '#9aa9bd', '#e8ecea'], spectra: ['#e5509b', '#9b5cf6', '#f2994a', '#34d399', '#f2c94c', '#4cc3d9', '#6ea8ff', '#9aa9bd'], oceano: ['#2dd4bf', '#38bdf8', '#a78bfa', '#fbbf24', '#34d399', '#f472b6', '#60a5fa', '#9aa9bd'], salvia: ['#2e7d5b', '#7bc4a0', '#e3a620', '#5b8def', '#c47bd6', '#e05d8a', '#4cc3d9', '#9aa9bd'], liquid: ['#2f7bff', '#a46bff', '#ff9a5c', '#2fcfae', '#ffc247', '#ff6b9a', '#4cc3d9', '#8c9bb5'], liquidn: ['#5a9bff', '#b794ff', '#ff9a5c', '#34d399', '#fbbf4d', '#ff7b94', '#4cc3d9', '#9aa9bd'], arena: ['#e07a3f', '#f2b27f', '#2e7d5b', '#5b8def', '#8e6ee0', '#e05d8a', '#4cc3d9', '#9aa9bd'] }, PAL0 = PAL.slice();
 var ACCENTS = [['auto', '', ''], ['verde', '#2fd68a', '#7cf0b5'], ['azul', '#3b8cff', '#8ec0ff'], ['violeta', '#9b5cf6', '#c7a2ff'], ['rosa', '#ee5a9d', '#ffa3c8'], ['ambar', '#f5a524', '#ffd27a']];
-PALS.taupe = ['#FF6347', '#F7E7CE', '#c9a97f', '#8bd18a', '#d98b6f', '#a89580', '#e8c9a0', '#7d6c5c']; PALS.marfil = PALS.papel = ['#1b1b1b', '#8d867a', '#2f7a55', '#b8434f', '#c28a2c', '#4f6fa8', '#7a5fa8', '#a39d92']; PALS.ios = ['#007aff', '#34c759', '#ff9500', '#ff3b30', '#af52de', '#5ac8fa', '#ffcc00', '#8e8e93']; PALS.iosn = ['#0a84ff', '#30d158', '#ff9f0a', '#ff453a', '#bf5af2', '#64d2ff', '#ffd60a', '#98989d']; if (PALS.liquid) PALS.liquids = PALS.liquid; if (PALS.liquidn) PALS.liquida = PALS.liquidn;
+PALS.taupe = ['#FF6347', '#F7E7CE', '#c9a97f', '#8bd18a', '#d98b6f', '#a89580', '#e8c9a0', '#7d6c5c']; PALS.noche = ['#f2a65a', '#5e98eb', '#7ee0a6', '#ff9aae', '#b28cff', '#4cc3d9', '#f4c76a', '#9aa9bd']; PALS.marfil = PALS.papel = ['#1b1b1b', '#8d867a', '#2f7a55', '#b8434f', '#c28a2c', '#4f6fa8', '#7a5fa8', '#a39d92']; PALS.ios = ['#007aff', '#34c759', '#ff9500', '#ff3b30', '#af52de', '#5ac8fa', '#ffcc00', '#8e8e93']; PALS.iosn = ['#0a84ff', '#30d158', '#ff9f0a', '#ff453a', '#bf5af2', '#64d2ff', '#ffd60a', '#98989d']; if (PALS.liquid) PALS.liquids = PALS.liquid; if (PALS.liquidn) PALS.liquida = PALS.liquidn;
 function applyAccent() {
   var b = document.body, ac = ACCENTS.filter(function (x) { return x[0] === S.settings.accent; })[0];
   ['--accent', '--accent2', '--info-soft'].forEach(function (p) { b.style.removeProperty(p); });
@@ -2499,7 +2536,7 @@ document.addEventListener('change', function (e) {
   var rd = new FileReader(); rd.onload = function () { var im = new Image(); im.onload = function () { var m = 1600, k = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
     try { localStorage.setItem('tc-wall', c.toDataURL('image/jpeg', .82)); S.settings.wall = 'foto'; save(); applyWall(); openTheme(); toast('Fondo cambiado'); } catch (x) { toast('La foto es demasiado grande para guardarla'); } }; im.src = rd.result; }; rd.readAsDataURL(f);
 });
-function applyTheme() { var pl = PALS[S.settings.theme] || PAL0; pl.forEach(function (c, i) { PAL[i] = c; }); var b = document.body; var th0 = S.settings.theme || 'cristal'; b.setAttribute('data-tc', th0 === 'marfil' ? 'papel' : th0); if (th0 === 'marfil') b.setAttribute('data-mf', '1'); else b.removeAttribute('data-mf'); if (/^liquid/.test(S.settings.theme || '')) b.setAttribute('data-gl', '1'); else b.removeAttribute('data-gl'); b.setAttribute('data-lay', S.settings.lay || 'lateral'); b.setAttribute('data-tb', tbStyle()); applyAccent(); applyWall(); }
+function applyTheme() { var pl = PALS[S.settings.theme] || PAL0; pl.forEach(function (c, i) { PAL[i] = c; }); var b = document.body; var th0 = S.settings.theme || 'cristal'; b.setAttribute('data-tc', th0 === 'marfil' ? 'papel' : th0 === 'noche' ? 'grafito' : th0); if (th0 === 'noche') b.setAttribute('data-nt', '1'); else b.removeAttribute('data-nt'); if (th0 === 'marfil') b.setAttribute('data-mf', '1'); else b.removeAttribute('data-mf'); if (/^liquid/.test(S.settings.theme || '')) b.setAttribute('data-gl', '1'); else b.removeAttribute('data-gl'); b.setAttribute('data-lay', S.settings.lay || 'lateral'); b.setAttribute('data-tb', tbStyle()); applyAccent(); applyWall(); }
 function openTheme() {
   var th = S.settings.theme || 'cristal', ly = S.settings.lay || 'lateral', om = document.querySelector('#modal .mp'), sc = om ? om.scrollTop : 0;
   openModal('<h2>Temas y diseño</h2><p class="sub">Elige cómo quieres ver el panel. Se guarda en tu cuenta.</p><div class="thm-grid">' + THEMES.map(function (t) { return '<button type="button" class="thm" data-act="setTheme" data-v="' + t[0] + '" aria-pressed="' + (th === t[0]) + '"><span class="pv" style="background:' + t[3] + '"><i style="background:' + t[2] + '"></i><i style="background:' + t[4] + '"></i><i style="background:' + t[4] + '"></i><i style="background:' + t[2] + '"></i></span>' + t[1] + '</button>'; }).join('') + '</div>' +
@@ -3259,7 +3296,7 @@ function initAssistant() {
 /* ---------- arranque ---------- */
 ffBuild(ffItemsLoad());
 var had = loadLocal(); if (!had) loadDemo();
-if (TC_PHOTO) { try { if (!localStorage.getItem('tc-wall-init')) { localStorage.setItem('tc-wall-init', '1'); if (!S.settings.wall) { S.settings.wall = 'skyline'; save(); } } } catch (e) {} try { if (!localStorage.getItem('tc-photo-init2')) { localStorage.setItem('tc-photo-init2', '1'); S.settings.theme = 'taupe'; S.settings.lay = 'superior'; save(); } } catch (e) {} try { if (!localStorage.getItem('tc-marfil-init')) { localStorage.setItem('tc-marfil-init', '1'); S.settings.theme = 'marfil'; S.settings.tabbar = 'pastillas'; S.settings.wall = 'none'; if (S.settings.accView === 'list') S.settings.accView = 'cards'; save(); } } catch (e) {} }
+if (TC_PHOTO) { try { if (!localStorage.getItem('tc-wall-init')) { localStorage.setItem('tc-wall-init', '1'); if (!S.settings.wall) { S.settings.wall = 'skyline'; save(); } } } catch (e) {} try { if (!localStorage.getItem('tc-photo-init2')) { localStorage.setItem('tc-photo-init2', '1'); S.settings.theme = 'taupe'; S.settings.lay = 'superior'; save(); } } catch (e) {} try { if (!localStorage.getItem('tc-marfil-init')) { localStorage.setItem('tc-marfil-init', '1'); S.settings.theme = 'marfil'; S.settings.tabbar = 'pastillas'; S.settings.wall = 'none'; if (S.settings.accView === 'list') S.settings.accView = 'cards'; save(); } } catch (e) {} try { if (!localStorage.getItem('tc-noche-init')) { localStorage.setItem('tc-noche-init', '1'); S.settings.theme = 'noche'; S.settings.tabbar = 'pastillas'; S.settings.wall = 'none'; save(); } } catch (e) {} }
 render();
 setInterval(function () { if (route() === 'noticias') { ffRefresh(); liveRefresh(); } renderChrome(); }, 60000);
 initDb(); initAssistant();
@@ -3292,6 +3329,25 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
     e.preventDefault(); e.stopPropagation(); hold = Date.now() + 500; set(false);
   }, true);
   window.addEventListener('hashchange', function () { set(false); });
+})();
+
+/* menú lateral con empuje 3D */
+(function pushDrawer() {
+  var B = document.body, push = null, tm = 0, from = '', mq = function () { return window.matchMedia('(max-width:700px)').matches; };
+  function open() {
+    if (push || !mq()) return; var sy = window.scrollY || 0, cs = getComputedStyle(B), app = document.querySelector('.app'); if (!app) return;
+    from = location.hash; push = document.createElement('div'); push.id = 'push'; push.style.backgroundColor = cs.backgroundColor; push.style.backgroundImage = cs.backgroundImage;
+    var w = document.getElementById('wall'); if (w) push.appendChild(w.cloneNode(true));
+    var a = app.cloneNode(true), sd = a.querySelector('.side'); if (sd) sd.remove(); a.style.cssText += ';position:absolute;left:0;right:0;top:' + (-sy) + 'px;margin:0'; push.appendChild(a);
+    ['tabbar', 'ai-fab'].forEach(function (id) { var e = document.getElementById(id); if (e) push.appendChild(e.cloneNode(true)); });
+    document.body.appendChild(push); push.addEventListener('click', function () { B.classList.remove('menu-open'); });
+    B.classList.add('dw'); void push.offsetWidth; B.classList.add('dw-in');
+  }
+  function close() {
+    if (!push || !B.classList.contains('dw-in')) return; clearTimeout(tm); B.classList.remove('dw-in'); var p = push, changed = from !== location.hash;
+    tm = setTimeout(function () { if (p.parentNode) p.remove(); if (push === p) push = null; B.classList.remove('dw'); if (changed) { var v = document.getElementById('view'); if (v) { v.classList.remove('pg-in'); void v.offsetWidth; v.classList.add('pg-in'); } } }, 520);
+  }
+  new MutationObserver(function () { var m = B.classList.contains('menu-open'); if (m) { if (!push || !B.classList.contains('dw-in')) { clearTimeout(tm); if (push && !B.classList.contains('dw')) { push.remove(); push = null; } open(); if (push && !B.classList.contains('dw-in')) B.classList.add('dw-in'); } } else if (push) close(); }).observe(B, { attributes: true, attributeFilter: ['class'] });
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){var hadCtl=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl||!hadCtl)return;rl=true;location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
 })();
 </script></body></html>
