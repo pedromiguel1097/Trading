@@ -1347,15 +1347,18 @@ body.dw .side .nav .badge{position:static;margin:0 0 0 auto;background:rgba(255,
 body.dw .side .goal{margin-top:auto;max-width:200px;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:18px!important;color:#f3f1ec;box-shadow:none!important}
 }
 /* Noche de cristal */
-body[data-nt]{--accent:#f2a65a;--accent2:#ffd199;--link:#ffd199;--bg1:#07090d;--card:rgba(255,255,255,.06);--card-line:rgba(255,255,255,.1);--side-solid:rgba(20,24,33,.74);--on-dark:#1a1208;background:radial-gradient(900px 620px at 88% -8%,rgba(72,122,214,.38),transparent 62%),radial-gradient(760px 520px at -12% 42%,rgba(242,166,90,.17),transparent 62%),radial-gradient(700px 500px at 100% 100%,rgba(60,90,160,.18),transparent 60%),#07090d!important}
+body[data-nt]{--accent:#3d7fd6;--accent2:#9cc4f5;--link:#9cc4f5;--bg1:#07090d;--card:rgba(255,255,255,.06);--card-line:rgba(255,255,255,.1);--side-solid:rgba(20,24,33,.74);--on-dark:#fff;background:linear-gradient(180deg,rgba(93,127,163,.5),rgba(42,61,85,.18) 300px,transparent 480px),radial-gradient(900px 620px at 88% -8%,rgba(72,122,214,.38),transparent 62%),radial-gradient(760px 520px at -12% 42%,rgba(60,110,200,.2),transparent 62%),radial-gradient(700px 500px at 100% 100%,rgba(60,90,160,.18),transparent 60%),#07090d!important}
 body[data-nt] .card,body[data-nt] .tile,body[data-nt] .goal{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.11)!important;border-radius:26px!important;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 40px rgba(0,0,0,.38)!important}
-body[data-nt] .tile.inv{background:linear-gradient(150deg,rgba(242,166,90,.4),rgba(242,166,90,.07))!important;color:#fff}
-body[data-nt] .tile.hi{background:linear-gradient(150deg,#f2a65a,#d9803a)!important;color:#1a1208!important}
+body[data-nt] .tile.inv{background:linear-gradient(150deg,rgba(77,138,230,.5),rgba(77,138,230,.08))!important;color:#fff}
+body[data-nt] .tile.hi{background:linear-gradient(150deg,#3d7fd6,#1c4a8e)!important;color:#fff!important}
 body[data-nt] .evcard{background:linear-gradient(165deg,rgba(96,154,238,.55),rgba(42,66,132,.36))!important}
 body[data-nt] .sheet h1,body[data-nt] .sheet>.ph h1{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:2.15em;letter-spacing:-.4px;line-height:1.05}
 body[data-nt] .ah{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.11);box-shadow:0 16px 40px rgba(0,0,0,.4)}
 body[data-nt] .ah-n small,body[data-nt] .ah-m small{opacity:.7}
-body[data-nt] .btn:not(.ghost):not(.sm),body[data-nt] .btn.pri{color:#1a1208}
+body[data-nt] .btn:not(.ghost),body[data-nt] .btn.pri{background:linear-gradient(90deg,#16304f,#3470b4)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;box-shadow:0 6px 18px rgba(30,70,130,.35)}
+body[data-nt] .ah:nth-child(3n+1){--c:#6f9bd6!important}body[data-nt] .ah:nth-child(3n+2){--c:#5c8ccf!important}body[data-nt] .ah:nth-child(3n){--c:#8fb0dc!important}
+body[data-nt] .tabbar .tb-add .pl,body[data-nt] .tb-add .pl{background:linear-gradient(135deg,#3d7fd6,#1c4a8e)!important;color:#fff!important}
+body[data-nt] .ai-fab{background:radial-gradient(circle at 35% 30%,#7fb2ff,#1b3a6b 60%,#0b1830)!important;color:#fff!important}
 
 /* tarjetas de calendario con mini gráfico */
 .tile .tviz{display:none}
@@ -1476,6 +1479,10 @@ body[data-nt] .rmb .s{background:rgba(255,255,255,.5);color:#2b4260;border-color
 body[data-nt] .rmk{margin-top:18px}
 body[data-nt] .rm-ask{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#d4deea;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 body.dw .rm-ask{display:none}
+.rm-ask{transition:left .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1),font-size .2s,padding .35s,gap .35s;width:auto}
+body.rm-c .rm-ask{left:calc(100% - 58px);right:16px;width:42px;padding:0 10px;gap:0;font-size:0;color:transparent}
+body.rm-c .rm-ask i{width:22px;height:22px}
+@media (prefers-reduced-motion:reduce){.rm-ask{transition:none}}
 }
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sp-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg></div><b>Bienvenido, Trader</b></div>
 <div class="app">
@@ -3599,6 +3606,7 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
     }, 580);
   }
   new MutationObserver(function () { var m = B.classList.contains('menu-open'); if (m) open(); else close(); }).observe(B, { attributes: true, attributeFilter: ['class'] });
+(function () { var on = false; function f() { var c = (window.pageYOffset || document.documentElement.scrollTop || 0) > 40; if (c !== on) { on = c; document.body.classList.toggle('rm-c', c); } } window.addEventListener('scroll', f, { passive: true }); window.addEventListener('hashchange', function () { document.body.classList.remove('rm-c'); on = false; }); })();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){var hadCtl=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(rl||!hadCtl)return;rl=true;location.reload();});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});}
 })();
 
