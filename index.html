@@ -1432,6 +1432,51 @@ body.tb-min2::after,body.dw::after{opacity:0}
 
 body.dw{touch-action:none;overscroll-behavior:none}
 body.dw .side{touch-action:pan-y;overscroll-behavior:contain}
+
+/* ---- Resumen móvil (boceto B) ---- */
+.rm{display:none}
+@media (max-width:700px){
+#view:has(.rm)>.ph,#view:has(.rm) .grid.k4.hero{display:none}
+body:has(.rm-ask) .ai-fab{display:none}
+#view:has(.rm-ask){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.rm{display:block;margin:-4px 0 16px}
+.rmh{position:relative;padding:2px 2px 0}
+.rmh>small,.rmbig>small{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);display:block}
+.rmh h1{font-size:25px;font-weight:600;letter-spacing:-.5px;margin:4px 0 0;line-height:1.15}
+.rmbig{position:relative;margin:34px 0 0}
+.rmbig .n{font-size:58px;font-weight:300;letter-spacing:-2.5px;line-height:1.05;margin:6px 0 8px;color:var(--ink)}
+.rmbig .n span{opacity:.5}.rmbig .n.neg{color:var(--neg,#e0526a)}.rmbig .n.pos{color:var(--pos,#25b27a)}
+.rmd{position:absolute;right:-6px;top:-40px;width:96px;height:96px;pointer-events:none}
+.rmb{display:flex;gap:10px;margin-top:20px}
+.rmb button{flex:1;height:44px;border-radius:22px;border:1px solid var(--card-line);display:flex;align-items:center;justify-content:center;gap:8px;font:600 12px var(--font);letter-spacing:1px;text-transform:uppercase;cursor:pointer;color:var(--ink);background:var(--card)}
+.rmb button svg{width:15px;height:15px}
+.rmb .p{background:linear-gradient(90deg,#16304f,#3470b4);color:#fff;border-color:rgba(255,255,255,.25);box-shadow:0 6px 18px rgba(30,70,130,.35)}
+.rmk{display:flex;gap:10px;margin:20px -16px 0;padding:0 16px 26px;margin-bottom:-18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rmk::-webkit-scrollbar{display:none}
+.rmc{flex:0 0 146px;scroll-snap-align:start;text-align:left;border:0;border-radius:24px;background:#fbfbfb;color:#15181d;padding:14px 14px 13px;box-shadow:0 8px 22px rgba(0,0,0,.18);cursor:pointer;font-family:var(--font);display:flex;flex-direction:column}
+.rmc small{font-size:10px;letter-spacing:.5px;white-space:nowrap;text-transform:uppercase;color:#7a838f}
+.rmc .tk{width:100%;height:30px;margin:9px 0 8px;display:block}
+.rmc .tk rect.p{fill:#15181d}.rmc .tk rect.n{fill:#e0526a}.rmc .tk rect.z{fill:#d5dae1}
+.rmc b{font-size:25px;font-weight:500;letter-spacing:-.8px}
+.rmc b.pos{color:#1b9a68}.rmc b.neg{color:#d2455c}
+.rmc span{font-size:11px;color:#7a838f;margin-top:2px;line-height:1.25}
+.rms{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px}.rms h2{font-size:19px;font-weight:600;margin:0}
+.rmr{display:block;width:100%;text-align:left;font-family:var(--font);color:var(--ink);background:var(--card);border:1px solid var(--card-line);border-radius:20px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.rmr .t{display:flex;justify-content:space-between;gap:8px}.rmr .t b{font-size:15px}.rmr em{font-style:normal;font-weight:700;font-size:15px}
+.rmr small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.rmr .bar{display:block;height:5px;border-radius:3px;background:rgba(128,128,128,.22);margin-top:9px;overflow:hidden}.rmr .bar i{display:block;height:100%;border-radius:3px}
+.rm .pos,.rmr .pos{color:#25b27a}.rm .warn,.rmr .warn{color:#f2a65a}.rm .neg,.rmr .neg{color:#e0526a}
+.rmr i.pos{background:#25b27a}.rmr i.warn{background:#f2a65a}.rmr i.neg{background:#e0526a}
+.rm-ask{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:16;height:42px;border-radius:21px;border:1px solid var(--card-line);background:rgba(255,255,255,.92);color:#6b7480;font:500 13px var(--font);display:flex;align-items:center;gap:10px;padding:0 14px;box-shadow:0 8px 20px rgba(0,0,0,.15);cursor:pointer;text-align:left}
+.rm-ask i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fb2ff,#1b3a6b 60%,#0b1830);flex:none}
+body[data-nt] .rmh{margin:-16px -16px 0;padding:18px 18px 22px;border-radius:0 0 34px 34px;background:linear-gradient(180deg,#5d7fa3 0%,#4a6784 40%,#2a3d55 100%)}
+body[data-nt] .rmh>small,body[data-nt] .rmbig>small{color:#dce6f1}
+body[data-nt] .rmbig .n.neg,body[data-nt] .rmbig .n.pos,body[data-nt] .rmbig .n{color:#fff}
+body[data-nt] .rmb .s{background:rgba(255,255,255,.5);color:#2b4260;border-color:rgba(255,255,255,.7)}
+body[data-nt] .rmk{margin-top:18px}
+body[data-nt] .rm-ask{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);color:#d4deea;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.dw .rm-ask{display:none}
+}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><div class="sp-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 18l5-6 4 3 7-9M15 6h5v5"/></svg></div><b>Bienvenido, Trader</b></div>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -2096,6 +2141,38 @@ function vResumen() {
   var bar = '<div class="tools resf">' + seg('resf', f, [['all', 'Todas'], ['funded', 'Fondeadas'], ['challenge', 'Challenges']]) + '</div>';
   var i = h.indexOf('<div class="grid k4 hero'); return i < 0 ? bar + h : h.slice(0, i) + bar + h.slice(i);
 }
+
+function rmBlock(T, act) {
+  var ms = T.ms, ks = Object.keys(T.dm).sort().filter(function (k) { return k >= ms && T.dm[k] && (T.dm[k].pnl || T.dm[k].trades); });
+  var ops = ks.reduce(function (s, k) { return s + (T.dm[k].trades || 0); }, 0), best = null, worst = null, w = 0, l = 0;
+  ks.forEach(function (k) { var v = T.dm[k].pnl; if (best === null || v > best) best = v; if (worst === null || v < worst) worst = v; if (v > 0) w++; else if (v < 0) l++; });
+  var streak = 0, sd = 0; for (var i = ks.length - 1; i >= 0; i--) { var v2 = T.dm[ks[i]].pnl, sg = v2 > 0 ? 1 : v2 < 0 ? -1 : 0; if (!sg) break; if (!sd) sd = sg; if (sg !== sd) break; streak++; }
+  var pay = S.payouts.filter(function (p) { return p.date >= ms; }).reduce(function (s, p) { return s + p.amount; }, 0);
+  var exp = S.expenses.filter(function (e) { return (e.date || '') >= ms; }).reduce(function (s, e) { return s + e.amount; }, 0);
+  var wd = weekdayWindow(28), mx = Math.max.apply(null, wd.map(function (k) { var v = T.dm[k]; return v ? Math.abs(v.pnl) : 0; }).concat([1]));
+  function ticks(f) { return '<svg class="tk" viewBox="0 0 112 30" aria-hidden="true">' + wd.map(function (k, i) { var v = T.dm[k], on = v && (v.pnl || v.trades), p = on ? (f ? f(v) : v.pnl) : 0, h = on ? 5 + Math.min(1, Math.abs(v.pnl) / mx) * 23 : 3; return '<rect x="' + (i * 4) + '" y="' + (30 - h).toFixed(1) + '" width="2" height="' + h.toFixed(1) + '" rx="1" class="' + (!on ? 'z' : p < 0 ? 'n' : 'p') + '"/>'; }).join('') + '</svg>'; }
+  function card(go, lab, val, sub, tone, f) { return '<button type="button" class="rmc" data-act="go" data-v="' + go + '"><small>' + lab + '</small>' + ticks(f) + '<b class="' + (tone || '') + '">' + val + '</b><span>' + sub + '</span></button>'; }
+  var cards = card('calendario', 'Días operados', String(ks.length), ops + (ops === 1 ? ' operación' : ' operaciones')) +
+    card('calendario', 'Mejor día', best === null ? '—' : money(best, true), 'Peor día ' + (worst === null ? '—' : money(worst, true)), best > 0 ? 'pos' : '') +
+    card('estadisticas', 'Días verdes', w + l ? Math.round(w / (w + l) * 100) + ' %' : '—', w + ' verdes · ' + l + ' rojos') +
+    card('calendario', 'Racha', streak ? streak + (sd > 0 ? ' en verde' : ' en rojo') : '—', 'Días seguidos del mismo signo', sd < 0 ? 'neg' : sd > 0 ? 'pos' : '') +
+    card('retiros', 'Retiros del mes', money(pay), pay ? 'Cobrado desde el ' + fD(ms) : 'Aún sin retiros este mes', pay ? 'pos' : '') +
+    card('costes', 'Gastos del mes', money(exp), exp ? 'Evaluaciones y suscripciones' : 'Sin gastos anotados', exp ? 'neg' : '') +
+    card('cuentas', 'Cuentas activas', String(act.length), act.filter(function (r) { return r.a.kind === 'funded'; }).length + ' fondeadas');
+  var mo = new Date().toLocaleDateString('es-ES', { month: 'long' }), s0 = money(Math.abs(T.month)), c = s0.lastIndexOf(','), num = (T.month < 0 ? '−' : '') + (c > 0 ? s0.slice(0, c) + ',<span>' + s0.slice(c + 1) + '</span>' : s0);
+  var risk = act.filter(function (r) { return r.m.breach || r.m.maxLoss !== null; }).sort(function (a, b) { return (a.m.breach ? -1 : 0) - (b.m.breach ? -1 : 0) || (a.m.maxLoss || 0) - (b.m.maxLoss || 0); }).slice(0, 3);
+  var rk = risk.length ? risk.map(function (r) {
+    var m = r.m, a = r.a, lim = Math.max(m.ddUSD || 0, a.size * (a.dailyPct || 0) / 100, 1), p = m.breach ? 0 : Math.max(0, Math.min(1, m.maxLoss / lim)), tone = m.breach || p < .25 ? 'neg' : p < .55 ? 'warn' : 'pos';
+    return '<button type="button" class="rmr" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="t"><b>' + esc(a.name) + '</b><em class="' + tone + '">' + (m.breach ? 'Violada' : money(m.maxLoss)) + '</em></span><small>' + (m.breach ? 'Superó su límite de pérdida' : 'Margen antes del límite · ' + money(m.maxLoss) + ' de ' + money(lim)) + '</small><span class="bar"><i class="' + tone + '" style="width:' + (p * 100).toFixed(0) + '%"></i></span></button>';
+  }).join('') : '<div class="empty">Ninguna cuenta tiene límites configurados.</div>';
+  var disc = '<svg class="rmd" viewBox="0 0 128 128" aria-hidden="true"><defs><radialGradient id="rg1" cx=".35" cy=".3"><stop offset="0" stop-color="#bfe0ff"/><stop offset=".55" stop-color="#4f8fe0"/><stop offset="1" stop-color="#1d3f77"/></radialGradient></defs><ellipse cx="64" cy="96" rx="52" ry="12" fill="rgba(0,0,0,.28)"/><ellipse cx="64" cy="84" rx="46" ry="15" fill="#2a4f8a"/><rect x="18" y="70" width="92" height="14" fill="#2a4f8a"/><ellipse cx="64" cy="70" rx="46" ry="15" fill="url(#rg1)"/><ellipse cx="64" cy="54" rx="34" ry="11" fill="#2a4f8a"/><rect x="30" y="44" width="68" height="10" fill="#2a4f8a"/><ellipse cx="64" cy="44" rx="34" ry="11" fill="url(#rg1)"/><ellipse cx="64" cy="30" rx="22" ry="7" fill="#f2a65a"/><rect x="42" y="24" width="44" height="6" fill="#d9803a"/><ellipse cx="64" cy="24" rx="22" ry="7" fill="#ffc78a"/></svg>';
+  return '<div class="rm"><div class="rmh"><small>' + new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + '</small><h1>' + greet() + ', ' + esc(S.settings.name || 'trader') + '</h1>' +
+    '<div class="rmbig">' + disc + '<small>Resultado de ' + mo + '</small><div class="n ' + (T.month < 0 ? 'neg' : T.month > 0 ? 'pos' : '') + '">' + num + '</div><small>' + ks.length + (ks.length === 1 ? ' día operado' : ' días operados') + ' · ' + ops + (ops === 1 ? ' operación' : ' operaciones') + '</small></div>' +
+    '<div class="rmb"><button type="button" class="p" data-act="openDay">' + ico('plus') + 'Registrar día</button><button type="button" class="s" data-act="focusSearch">Buscar</button></div></div>' +
+    '<div class="rmk">' + cards + '</div>' +
+    '<div class="rms"><h2>Cuentas en riesgo</h2><button class="link" data-act="go" data-v="riesgo">Ver todas</button></div>' + rk +
+    '<button type="button" class="rm-ask" data-act="askAI"><i></i>Pregunta algo o dime qué anotar…</button></div>';
+}
 function vResumenBase() {
   var T = accountsTotals(), act = CTX.act, fund = act.filter(function (r) { return r.a.kind === 'funded'; }).length, ch = act.length - fund;
   var bk = buckets(UI.period === 'anio' ? 'anio' : UI.period, T.dm), shown = bk.reduce(function (s, b) { return s + b.pnl; }, 0);
@@ -2107,6 +2184,7 @@ function vResumenBase() {
   var wd = weekdayWindow(30), wins = 0, loss = 0, gw = 0, gl = 0; wd.forEach(function (k) { var v = T.dm[k]; if (!v || !(v.pnl || v.trades)) return; if (v.pnl > 0) { wins++; gw += v.pnl; } else if (v.pnl < 0) { loss++; gl -= v.pnl; } });
   var h = pageHead(greet() + ', ' + esc(S.settings.name || 'trader'), new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + (att ? att + (att === 1 ? ' cosa necesita' : ' cosas necesitan') + ' tu atención' : 'todo en orden'), '<button class="btn ghost" data-act="go" data-v="riesgo">Ver riesgo</button>' + BTN_DAY);
   h += demoBanner();
+  h += rmBlock(T, act);
   h += '<div class="grid k4 hero' + (UI._intro ? '' : ' intro') + '" style="margin:0 0 16px">' +
     tileX('inv', 'cash', money(T.bal), 'Balance total', act.length + (act.length === 1 ? ' cuenta activa' : ' cuentas activas'), '', miniBars(T.dm)) +
     tile('clock', money(T.today, true), 'Hoy', 'Todas las cuentas activas', sgn(T.today)) +
@@ -3204,6 +3282,8 @@ var ACT = {
   cgrp: function (t) { UI.cx.grp = t.dataset.v; UI.cx.lim = 25; render(); },
   openTheme: function () { openTheme(); },
   goSettings: function () { location.hash = '#datos'; },
+  focusSearch: function () { var q = $('#q'); if (q) { q.focus(); try { q.scrollIntoView({ block: 'nearest' }); } catch (e) {} } },
+  askAI: function () { aiToggle(true); },
   pickAvatar: function () { var f = $('#avfile'); if (f) f.click(); },
   delAvatar: function () { try { localStorage.removeItem(AVK); } catch (e) {} render(); toast('Foto quitada'); },
   setTheme: function (t) { S.settings.theme = t.dataset.v; save(); applyTheme(); openTheme(); },
