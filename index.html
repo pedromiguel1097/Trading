@@ -2979,10 +2979,10 @@ function markActivity() {
 /* ---------- reglas por empresa (plantillas) ---------- */
 function RR(o) { return Object.assign({ tgt: 0, day: 0, dd: 0, ddType: 'trailing', lock: 0, minDays: 0, cons: 0, inact: 0, inactWk: 0, winDays: 0, winMin: 0, cycGoal: 0, split: 0, payMin: 0 }, o || {}); }
 var LUC = { 25000: [1250, 1000, 600, 100, 250], 50000: [3000, 2000, 1200, 150, 500], 100000: [6000, 3000, 1800, 200, 750], 150000: [9000, 4500, 2700, 250, 1000] };
-var TRF = { 50000: [3000, 2000, 1250, 150], 100000: [6000, 3500, 2500, 200], 150000: [9000, 5000, 3750, 250] };
+var TRF = { 25000: [1500, 1000, 0, 100], 50000: [3000, 2000, 1250, 150], 100000: [6000, 3500, 2500, 200], 150000: [9000, 5000, 3750, 250] };
 var TRL = { 50000: [2000, 1250, 3000], 100000: [4000, 2500, 6000], 150000: [5250, 3000, 9000] };
-var TRSF = { 50000: [2000, 150], 100000: [3000, 200], 150000: [4500, 250] };
-var TRSD = { 50000: [2000, 1000, 2100, 3000], 100000: [2500, 1250, 2600, 6000], 150000: [3500, 1750, 3600, 9000] };
+var TRSF = { 25000: [1000, 100], 50000: [2000, 150], 100000: [3000, 200], 150000: [4500, 250] };
+var TRSD = { 25000: [1000, 500, 1100, 1500], 50000: [2000, 1000, 2100, 3000], 100000: [2500, 1250, 2600, 6000], 150000: [3500, 1750, 3600, 9000] };
 var SRC = 'Reglas recogidas el 24-nov-2026 de webs de terceros (no oficiales). Compruébalas con la empresa y ajusta lo que difiera.';
 var PRESETS = [
   { firm: 'Lucid', plans: [
@@ -2996,9 +2996,9 @@ var PRESETS = [
   { firm: 'Tradeify', plans: [
     { id: 'growth', name: 'Growth', short: 'Growth', eval: true, sizes: [50000, 100000, 150000], note: 'Evaluación sin consistencia. Fondeada: drawdown que se detiene en inicial + 100 $, consistencia 35 %, 5 días ganadores y beneficio mínimo para retirar.',
       build: function (z) { var e = TRF[z], cg = { 50000: 3000, 100000: 4500, 150000: 6500 }[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], ddType: 'trailing' }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, cons: 35, winDays: 5, winMin: e[3], cycGoal: cg, split: 90 }) }; } },
-    { id: 'selectflex', name: 'Select Flex', short: 'Select Flex', eval: true, sizes: [50000, 100000, 150000], note: 'Fondeada: sin límite diario, 5 días ganadores. La evaluación es una estimación (mismo objetivo que Growth, consistencia 40 %): confírmala con Tradeify.',
+    { id: 'selectflex', name: 'Select Flex', short: 'Select Flex', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Fondeada: sin límite diario, 5 días ganadores. La evaluación es una estimación (mismo objetivo que Growth, consistencia 40 %): confírmala con Tradeify.',
       build: function (z) { var e = TRSF[z], t = TRF[z][0]; return { challenge: RR({ tgt: t, dd: e[0], ddType: 'trailing', cons: 40 }), funded: RR({ dd: e[0], ddType: 'trailing_lock', lock: 100, winDays: 5, winMin: e[1], split: 90 }) }; } },
-    { id: 'selectdaily', name: 'Select Daily', short: 'Select Daily', eval: true, sizes: [50000, 100000, 150000], note: 'Fondeada con límite diario y retiros diarios. La evaluación es una estimación (mismo objetivo que Growth, consistencia 40 %): confírmala con Tradeify.',
+    { id: 'selectdaily', name: 'Select Daily', short: 'Select Daily', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Fondeada con límite diario y retiros diarios. La evaluación es una estimación (mismo objetivo que Growth, consistencia 40 %): confírmala con Tradeify.',
       build: function (z) { var e = TRSD[z], t = TRF[z][0]; return { challenge: RR({ tgt: t, dd: e[0], day: e[1], ddType: 'trailing', cons: 40 }), funded: RR({ dd: e[0], day: e[1], ddType: 'trailing_lock', lock: 100, cycGoal: e[2], split: 90 }) }; } },
     { id: 'lightning', name: 'Lightning (directa a fondeada)', short: 'Lightning', eval: false, sizes: [50000, 100000, 150000], note: 'Cuenta fondeada desde el primer día. Consistencia 20 % para el primer retiro (luego 25 % y 30 %); aquí se usa 20 %.',
       build: function (z) { var e = TRL[z]; return { challenge: RR({}), funded: RR({ dd: e[0], day: e[1], ddType: 'trailing_lock', lock: 100, cons: 20, cycGoal: e[2], split: 90 }) }; } }
