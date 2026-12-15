@@ -1828,16 +1828,19 @@ function analyze(a, ds) {
     } else inact = { days: idays, left: a.inactDays > 0 ? a.inactDays - idays : null, over: a.inactDays > 0 && idays > a.inactDays };
   }
   var paid = wd;
-  var share = a.kind === 'funded' && a.split > 0 ? Math.max(0, cTot * a.split / 100) : 0;
+  var bufAvail = a.buf > 0 ? bal - (size + a.buf) : null, bufOk = bufAvail === null || bufAvail > 1e-9;
+  var req = a.kind === 'funded' ? Math.max(0, Math.min(cTot, bufAvail === null ? Infinity : bufAvail, a.cap > 0 ? a.cap : Infinity)) : 0;
+  var share = a.kind === 'funded' && a.split > 0 ? req * a.split / 100 : 0;
+  var hasCond = (a.minDays || 0) > 0 || (a.winDays || 0) > 0 || (a.cycGoal || 0) > 0 || (a.consPct || 0) > 0 || (a.buf || 0) > 0;
   var st;
   if (breach) st = { cls: 'neg', text: 'Violada' };
   else if (dailyHit) st = { cls: 'warn', text: 'Límite diario hoy' };
   else if (inact && inact.over) st = { cls: 'warn', text: 'Inactiva' };
   else if (a.kind === 'challenge' && a.targetPct > 0 && total >= target && daysOk && consOk) st = { cls: 'pos', text: 'Objetivo cumplido' };
-  else if (a.kind === 'funded' && share > 0 && daysOk && consOk && winOk && cycOk && share >= (a.payMin || 0)) st = { cls: 'pos', text: 'Retiro posible' };
+  else if (a.kind === 'funded' && share > 0 && hasCond && bufOk && daysOk && consOk && winOk && cycOk && req >= (a.payMin || 0)) st = { cls: 'pos', text: 'Retiro posible' };
   else st = { cls: '', text: a.kind === 'funded' ? 'Activa' : 'En curso' };
   return { bal: bal, total: total, best: best, worst: worst, peak: peak, floor: floor, ddUSD: ddUSD, dayLimit: dayLimit, todayPnl: todayPnl, dailyLeft: dailyLeft, dailyHit: dailyHit, dailyHits: dailyHits,
-    winCount: winCount, winOk: winOk, cycOk: cycOk, cycTotal: cTot, ddBuffer: ddBuffer, maxLoss: maxLoss, target: target, missing: missing, consOk: consOk, ratio: ratio, active: active, cActive: cActive, daysOk: daysOk, breach: breach, inact: inact, paid: paid, share: share, status: st };
+    winCount: winCount, winOk: winOk, cycOk: cycOk, cycTotal: cTot, ddBuffer: ddBuffer, maxLoss: maxLoss, target: target, missing: missing, consOk: consOk, ratio: ratio, active: active, cActive: cActive, daysOk: daysOk, breach: breach, inact: inact, paid: paid, share: share, req: req, bufOk: bufOk, bufAvail: bufAvail, hasCond: hasCond, status: st };
 }
 var CTX = null;
 function compute() {
@@ -2108,7 +2111,9 @@ function checklist(r) {
     if (rr.winDays > 0) add((m.winCount || 0) >= rr.winDays, 'Días ganadores', (m.winCount || 0) + ' de ' + rr.winDays + ' (mín. ' + money(rr.winMin) + ' cada uno)');
     if (rr.minDays > 0) add(m.cActive >= rr.minDays, 'Días de trading desde el último retiro', m.cActive + ' de ' + rr.minDays);
     if (rr.cycGoal > 0) add(m.cycTotal >= rr.cycGoal, 'Beneficio mínimo del ciclo', money(Math.max(0, m.cycTotal)) + ' de ' + money(rr.cycGoal));
-    if (rr.payMin > 0) add(m.share >= rr.payMin, 'Retiro mínimo', money(m.share) + ' de ' + money(rr.payMin));
+    if (rr.buf > 0) add(m.bufOk, 'Saldo por encima del mínimo', money(m.bal) + ' de ' + money(a.size + rr.buf));
+    if (rr.payMin > 0) add(m.req >= rr.payMin, 'Retiro mínimo', money(m.req) + ' de ' + money(rr.payMin));
+    if (!m.hasCond && !(rr.payMin > 0)) add(false, 'Reglas de retiro sin configurar', 'Añade días mínimos, saldo mínimo u otro requisito en Editar para saber cuándo puedes retirar');
   }
   if (a.consPct > 0) add(m.ratio === null ? null : !!m.consOk, 'Consistencia', m.ratio === null ? 'Aún sin beneficio' : pct(m.ratio * 100) + ' (máximo ' + pct(a.consPct) + ')');
   if (m.ddBuffer !== null && m.ddUSD > 0) add(!m.breach && m.ddBuffer > 0, 'Colchón de drawdown', money(m.ddBuffer) + ' de ' + money(m.ddUSD));
@@ -3124,7 +3129,7 @@ function markActivity() {
   save(); closeModal(); render(); toast(n ? 'Actividad marcada en ' + n + (n === 1 ? ' cuenta' : ' cuentas') : 'Ese día ya contaba como actividad');
 }
 /* ---------- reglas por empresa (plantillas) ---------- */
-function RR(o) { return Object.assign({ tgt: 0, day: 0, dd: 0, ddType: 'trailing', lock: 0, minDays: 0, cons: 0, inact: 0, inactWk: 0, winDays: 0, winMin: 0, cycGoal: 0, split: 0, payMin: 0 }, o || {}); }
+function RR(o) { return Object.assign({ tgt: 0, day: 0, dd: 0, ddType: 'trailing', lock: 0, minDays: 0, cons: 0, inact: 0, inactWk: 0, winDays: 0, winMin: 0, cycGoal: 0, split: 0, payMin: 0, buf: 0, cap: 0 }, o || {}); }
 var LUC = { 25000: [1250, 1000, 600, 100, 250], 50000: [3000, 2000, 1200, 150, 500], 100000: [6000, 3000, 1800, 200, 750], 150000: [9000, 4500, 2700, 250, 1000] };
 var TRF = { 25000: [1500, 1000, 0, 100], 50000: [3000, 2000, 1250, 150], 100000: [6000, 3500, 2500, 200], 150000: [9000, 5000, 3750, 250] };
 var TRL = { 50000: [2000, 1250, 3000], 100000: [4000, 2500, 6000], 150000: [5250, 3000, 9000] };
@@ -3134,19 +3139,19 @@ var SRC = 'Reglas recogidas el 24-nov-2026 de webs de terceros (no oficiales). C
 var PRESETS = [
   { firm: 'Lucid', plans: [
     { id: 'flex', name: 'LucidFlex', short: 'Flex', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Evaluación: consistencia 40 %, drawdown EOD que se detiene en inicial + 100 $. Si llegas al límite diario, se bloquea el día pero no pierdes la cuenta. Fondeada: 5 días ganadores, retiro mínimo 500 $, reparto 90 %.',
-      build: function (z) { var e = LUC[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, cons: 40, inact: 30, inactV: 1 }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, winDays: 5, winMin: e[3], split: 90, payMin: 500 }) }; } },
+      build: function (z) { var e = LUC[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, cons: 40, inact: 30, inactV: 1 }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, winDays: 5, winMin: e[3], split: 90, payMin: 500, buf: e[1] + 100 }) }; } },
     { id: 'pro', name: 'LucidPro', short: 'Pro', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Evaluación sin consistencia. Fondeada: beneficio mínimo por ciclo para retirar y mejor día máximo 40 %, retiro mínimo 500 $, reparto 90 %.',
-      build: function (z) { var e = LUC[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100 }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, cons: 40, cycGoal: e[4], split: 90, payMin: 500 }) }; } },
-    { id: 'daily', name: 'LucidDaily', short: 'Daily', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Evaluación con consistencia 40 % (Lucid da cifras distintas: confírmalo). Fondeada con drawdown intradía y retiros sin tope, mínimo 500 $, reparto 90 %.',
-      build: function (z) { var e = LUC[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], ddType: 'trailing', cons: 40 }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing', split: 90, payMin: 500 }) }; } }
+      build: function (z) { var e = LUC[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100 }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, cons: 40, cycGoal: e[4], split: 90, payMin: 500, buf: e[1] + 100 }) }; } },
+    { id: 'daily', name: 'LucidDaily', short: 'Daily', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Evaluación con consistencia 40 % (Lucid da cifras distintas: confírmalo). Fondeada con drawdown intradía y retiros diarios sin días mínimos ni consistencia: hace falta tener el saldo por encima del inicial + drawdown + 100 $ y pedir al menos 500 $. Reparto 90 %.',
+      build: function (z) { var e = LUC[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], ddType: 'trailing', cons: 40 }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing', split: 90, payMin: 500, buf: e[1] + 100 }) }; } }
   ] },
   { firm: 'Tradeify', plans: [
     { id: 'growth', name: 'Growth', short: 'Growth', eval: true, sizes: [50000, 100000, 150000], note: 'Evaluación sin consistencia. Fondeada: drawdown que se detiene en inicial + 100 $, consistencia 35 %, 5 días ganadores y beneficio mínimo para retirar.',
       build: function (z) { var e = TRF[z], cg = { 50000: 3000, 100000: 4500, 150000: 6500 }[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], ddType: 'trailing' }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, cons: 35, winDays: 5, winMin: e[3], cycGoal: cg, split: 90 }) }; } },
     { id: 'selectflex', name: 'Select Flex', short: 'Select Flex', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Fondeada: sin límite diario, 5 días ganadores. La evaluación es una estimación (mismo objetivo que Growth, consistencia 40 %): confírmala con Tradeify.',
-      build: function (z) { var e = TRSF[z], t = TRF[z][0]; return { challenge: RR({ tgt: t, dd: e[0], ddType: 'trailing', cons: 40 }), funded: RR({ dd: e[0], ddType: 'trailing_lock', lock: 100, winDays: 5, winMin: e[1], split: 90 }) }; } },
-    { id: 'selectdaily', name: 'Select Daily', short: 'Select Daily', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Fondeada con límite diario y retiros diarios. La evaluación es una estimación (mismo objetivo que Growth, consistencia 40 %): confírmala con Tradeify.',
-      build: function (z) { var e = TRSD[z], t = TRF[z][0]; return { challenge: RR({ tgt: t, dd: e[0], day: e[1], ddType: 'trailing', cons: 40 }), funded: RR({ dd: e[0], day: e[1], ddType: 'trailing_lock', lock: 100, cycGoal: e[2], split: 90 }) }; } },
+      build: function (z) { var e = TRSF[z], t = TRF[z][0]; return { challenge: RR({ tgt: t, dd: e[0], ddType: 'trailing', cons: 40 }), funded: RR({ dd: e[0], ddType: 'trailing_lock', lock: 100, winDays: 5, winMin: e[1], split: 90, payMin: 250 }) }; } },
+    { id: 'selectdaily', name: 'Select Daily', short: 'Select Daily', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Fondeada con límite diario y retiros diarios, sin días mínimos ni consistencia: saldo por encima del inicial + colchón (1.100 $ en 25K, 2.100 $ en 50K, 2.600 $ en 100K, 3.600 $ en 150K), retiro mínimo 250 $ y tope por retiro (600 / 1.250 / 1.750 / 2.500 $). La evaluación es una estimación (mismo objetivo que Growth, consistencia 40 %): confírmala con Tradeify.',
+      build: function (z) { var e = TRSD[z], t = TRF[z][0]; return { challenge: RR({ tgt: t, dd: e[0], day: e[1], ddType: 'trailing', cons: 40 }), funded: RR({ dd: e[0], day: e[1], ddType: 'trailing_lock', lock: 100, buf: e[2], cap: { 25000: 600, 50000: 1250, 100000: 1750, 150000: 2500 }[z] || 0, split: 90, payMin: 250 }) }; } },
     { id: 'lightning', name: 'Lightning (directa a fondeada)', short: 'Lightning', eval: false, sizes: [50000, 100000, 150000], note: 'Cuenta fondeada desde el primer día. Consistencia 20 % para el primer retiro (luego 25 % y 30 %); aquí se usa 20 %.',
       build: function (z) { var e = TRL[z]; return { challenge: RR({}), funded: RR({ dd: e[0], day: e[1], ddType: 'trailing_lock', lock: 100, cons: 20, cycGoal: e[2], split: 90 }) }; } }
   ] }
@@ -3155,23 +3160,32 @@ function withInact(o, firm) { var fd = firmInact(firm); if (fd && o) ['challenge
 function applyRules(a) {
   var size = +a.size || 0, r = (a.rules && a.rules[a.kind]) || RR({}), pc = function (x) { return size > 0 ? (x || 0) / size * 100 : 0; };
   a.targetPct = a.kind === 'funded' ? 0 : pc(r.tgt); a.dailyPct = pc(r.day); a.ddPct = pc(r.dd); a.ddType = r.ddType || 'trailing'; a.lockUSD = r.lock || 0;
-  a.minDays = r.minDays || 0; a.consPct = r.cons || 0; a.inactDays = r.inact || 0; a.inactWk = r.inactWk || 0; a.winDays = r.winDays || 0; a.winMin = r.winMin || 0; a.cycGoal = r.cycGoal || 0; a.split = r.split || 0; a.payMin = r.payMin || 0;
+  a.minDays = r.minDays || 0; a.consPct = r.cons || 0; a.inactDays = r.inact || 0; a.inactWk = r.inactWk || 0; a.winDays = r.winDays || 0; a.winMin = r.winMin || 0; a.cycGoal = r.cycGoal || 0; a.split = r.split || 0; a.payMin = r.payMin || 0; a.buf = r.buf || 0; a.cap = r.cap || 0;
 }
 function firmInact(f) { f = String(f || '').toLowerCase(); if (f.indexOf('tradeify') >= 0) return { inact: 7, wk: 1 }; if (f.indexOf('lucid') >= 0) return { inact: 30, wk: 0 }; return null; }
+function migRules(a) {
+  var f = String(a.firm || '').toLowerCase(), nm = String(a.name || '').toLowerCase(), size = +a.size || 0, pre = PRESETS.filter(function (p) { return f.indexOf(p.firm.toLowerCase()) >= 0; })[0];
+  if (!pre || !a.rules || !a.rules.funded) return;
+  var cands = pre.plans.filter(function (q) { return q.sizes.indexOf(size) >= 0 && nm.indexOf(q.short.toLowerCase()) >= 0; }).sort(function (x, y) { return y.short.length - x.short.length; });
+  if (!cands.length) return; var b = cands[0].build(size).funded, r = a.rules.funded;
+  ['buf', 'cap', 'payMin'].forEach(function (k) { if (!r[k] && b[k]) r[k] = b[k]; });
+  if (cands[0].id === 'selectdaily' && r.cycGoal && r.cycGoal === b.buf) r.cycGoal = 0;
+}
 function normAcc(a) {
   if (!a.rules) {
     var size = +a.size || 0, p = function (x) { return Math.round((x || 0) * size) / 100; };
-    var cur = RR({ tgt: p(a.targetPct), day: p(a.dailyPct), dd: p(a.ddPct), ddType: a.ddType || 'trailing', lock: a.lockUSD || 0, minDays: a.minDays || 0, cons: a.consPct || 0, inact: a.inactDays || 0, split: a.split || 0, winDays: a.winDays || 0, winMin: a.winMin || 0, cycGoal: a.cycGoal || 0, payMin: a.payMin || 0 });
+    var cur = RR({ tgt: p(a.targetPct), day: p(a.dailyPct), dd: p(a.ddPct), ddType: a.ddType || 'trailing', lock: a.lockUSD || 0, minDays: a.minDays || 0, cons: a.consPct || 0, inact: a.inactDays || 0, split: a.split || 0, winDays: a.winDays || 0, winMin: a.winMin || 0, cycGoal: a.cycGoal || 0, payMin: a.payMin || 0, buf: a.buf || 0, cap: a.cap || 0 });
     var oth = RR({ day: cur.day, dd: cur.dd, ddType: cur.ddType, lock: cur.lock, inact: cur.inact, split: a.kind === 'funded' ? 0 : 90 });
     a.rules = a.kind === 'funded' ? { funded: cur, challenge: oth } : { challenge: cur, funded: oth };
     if (a.kind !== 'funded') a.rules.challenge.split = 0;
   }
+  if (!a.rv) { migRules(a); a.rv = 1; }
   var fd = firmInact(a.firm);
   if (fd) ['challenge', 'funded'].forEach(function (k) { var r = a.rules[k]; if (r && !r.inactV) { r.inact = fd.inact; r.inactWk = fd.wk; r.inactV = 1; } });
   if (!a.rules.challenge) a.rules.challenge = RR({}); if (!a.rules.funded) a.rules.funded = RR({ split: 90 });
   applyRules(a);
 }
-var RF = [['tgt', 'Objetivo de beneficio (USD)', 'c'], ['day', 'Pérdida diaria máxima (USD, 0 = sin límite)', 'cf'], ['dd', 'Drawdown máximo (USD)', 'cf'], ['ddType', 'Tipo de drawdown', 'cf'], ['lock', 'El drawdown deja de subir en saldo inicial + (USD)', 'cf'], ['minDays', 'Días mínimos de trading', 'cf'], ['cons', 'Consistencia: mejor día máximo (% del beneficio)', 'cf'], ['winDays', 'Días ganadores necesarios para retirar', 'f'], ['winMin', 'Cada día ganador debe ser al menos de (USD)', 'f'], ['cycGoal', 'Beneficio mínimo para pedir un retiro (USD)', 'f'], ['payMin', 'Retiro mínimo (USD)', 'f'], ['split', 'Tu reparto (%)', 'f'], ['inact', 'Límite de inactividad (días naturales, 0 = sin límite)', 'cf'], ['inactWk', 'Inactividad semanal (1 = hay que hacer 1 trade cada semana, lun–vie)', 'cf']];
+var RF = [['tgt', 'Objetivo de beneficio (USD)', 'c'], ['day', 'Pérdida diaria máxima (USD, 0 = sin límite)', 'cf'], ['dd', 'Drawdown máximo (USD)', 'cf'], ['ddType', 'Tipo de drawdown', 'cf'], ['lock', 'El drawdown deja de subir en saldo inicial + (USD)', 'cf'], ['minDays', 'Días mínimos de trading', 'cf'], ['cons', 'Consistencia: mejor día máximo (% del beneficio)', 'cf'], ['winDays', 'Días ganadores necesarios para retirar', 'f'], ['winMin', 'Cada día ganador debe ser al menos de (USD)', 'f'], ['cycGoal', 'Beneficio mínimo para pedir un retiro (USD)', 'f'], ['payMin', 'Retiro mínimo (USD)', 'f'], ['buf', 'Saldo mínimo para retirar: inicial + (USD, 0 = sin mínimo)', 'f'], ['cap', 'Tope por retiro (USD, 0 = sin tope)', 'f'], ['split', 'Tu reparto (%)', 'f'], ['inact', 'Límite de inactividad (días naturales, 0 = sin límite)', 'cf'], ['inactWk', 'Inactividad semanal (1 = hay que hacer 1 trade cada semana, lun–vie)', 'cf']];
 function ruleFields(pre, r, kind) {
   return '<div class="fgrid">' + RF.filter(function (f) { return f[2].indexOf(kind) >= 0; }).map(function (f) {
     if (f[0] === 'ddType') return '<label class="f"><span>' + f[1] + '</span><select id="' + pre + '-ddType">' + [['trailing', 'Trailing'], ['static', 'Estático'], ['trailing_lock', 'Trailing con tope']].map(function (o) { return '<option value="' + o[0] + '"' + (r.ddType === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
