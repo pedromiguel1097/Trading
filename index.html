@@ -872,6 +872,44 @@ body[data-tc="ios"] .tile.hi .ic,body[data-tc="iosn"] .tile.hi .ic,body[data-tc=
 .pnlin .seg button[data-v="-1"][aria-pressed="true"]{background:var(--neg-bar)!important;color:#fff!important}
 #d-pnl{font-size:20px!important;font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.pnlin{grid-template-columns:1fr}}
+.dsg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:rgba(127,140,160,.14);border:1px solid rgba(127,140,160,.28)}
+.dsg .th{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;background:var(--pos-bar);box-shadow:0 8px 18px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .42s cubic-bezier(.3,1.3,.5,1),background .3s ease}
+.dsg[data-s="-1"] .th{transform:translateX(100%);background:var(--neg-bar)}
+.dsg button{position:relative;z-index:1;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink2)!important;font-weight:700;font-size:14.5px;min-height:46px;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:color .25s}
+.dsg button[aria-pressed="true"]{color:#fff!important}
+.dsg svg{width:18px;height:18px}
+.amt{display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:18px;background:rgba(127,140,160,.1);border:1px solid rgba(127,140,160,.3);min-height:68px;margin-top:8px;transition:border-color .25s,box-shadow .25s}
+.amt:focus-within{border-color:var(--pos-bar);box-shadow:0 0 0 4px rgba(45,214,154,.18)}
+.amt[data-s="-1"]:focus-within{border-color:var(--neg-bar);box-shadow:0 0 0 4px rgba(224,80,106,.2)}
+.amt .sg{font-size:26px;font-weight:800;color:var(--pos-bar);min-width:16px;transition:color .25s}
+.amt .sg:before{content:"+"}
+.amt[data-s="-1"] .sg{color:var(--neg-bar)}.amt[data-s="-1"] .sg:before{content:"\2212"}
+.amt .cur{font-size:26px;font-weight:700;color:var(--ink2)}
+.amt input#d-pnl{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;outline:0;font-size:32px!important;font-weight:700;font-variant-numeric:tabular-nums;color:var(--pos-bar);padding:0!important;height:auto}
+.amt[data-s="-1"] input#d-pnl{color:var(--neg-bar)}
+.amt input#d-pnl::placeholder{color:var(--ink2);opacity:.45}
+.amt .unit{font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--ink2);padding:5px 9px;border-radius:9px;background:rgba(127,140,160,.2)}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.qa .chip,.dqs .chip{background:rgba(127,140,160,.14)!important;color:var(--ink)!important;border:1px solid rgba(127,140,160,.3)!important;border-radius:99px;padding:8px 16px;font-weight:700;font-size:13.5px;cursor:pointer}
+.dqs .chip[aria-pressed="true"]{background:var(--accent)!important;color:#fff!important;border-color:transparent!important}
+.dateb{display:grid;grid-template-columns:50px 1fr 50px;gap:8px;align-items:stretch}
+.dateb .dn{border-radius:14px;border:1px solid rgba(127,140,160,.3);background:rgba(127,140,160,.14);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:58px;padding:0}
+.dateb .dn:disabled{opacity:.28;cursor:default}
+.dateb .dn svg{width:20px;height:20px}
+.dc{position:relative;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;background:rgba(127,140,160,.12);border:1px solid rgba(127,140,160,.3);min-height:58px;overflow:hidden}
+.dc .dci{display:inline-flex;color:var(--ink2)}.dc .dci svg{width:20px;height:20px}
+.dtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.dtx b{font-size:15.5px;color:var(--ink);font-weight:700}.dtx small{font-size:12.5px;color:var(--ink2);font-weight:600}
+.dc em{font-style:normal;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(61,127,214,.24);color:var(--ink);white-space:nowrap}
+.dc input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dqs{display:flex;gap:8px;margin-top:8px}
+.stp{display:grid;grid-template-columns:58px 1fr 58px;align-items:center;gap:6px;padding:6px;border-radius:20px;background:rgba(127,140,160,.12);border:1px solid rgba(127,140,160,.28)}
+.stp button{height:52px;border-radius:14px;border:1px solid rgba(127,140,160,.35);font-size:28px;font-weight:600;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .12s}
+.stp .sm{background:rgba(127,140,160,.2);color:var(--ink)}
+.stp .sp{background:linear-gradient(#fff,#cdd3dc);color:#10151c;box-shadow:0 8px 16px -8px rgba(0,0,0,.6),inset 0 1px 0 #fff;border-color:rgba(255,255,255,.7)}
+.stp button:active{transform:scale(.92)}
+.stp input{border:0!important;background:none!important;box-shadow:none!important;text-align:center;font-size:30px!important;font-weight:700;font-variant-numeric:tabular-nums;width:100%;min-width:0;-moz-appearance:textfield;color:var(--ink);padding:0!important}
+.stp input::-webkit-outer-spin-button,.stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@media (prefers-reduced-motion:reduce){.dsg .th{transition:none}}
+
 div.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--ink2)}
 
 /* ===== Barra inferior: lente, neón, rebote, foco, flotante ===== */
@@ -2060,7 +2098,7 @@ function nextHigh() { var n = Date.now(); return NEWS.ff.filter(function (e) { r
 function highToday() { return NEWS.ff.filter(function (e) { return e.imp === 'high' && e.cur === 'USD' && ymd(new Date(e.t)) === TODAY; }).length; }
 
 /* ---------- vistas ---------- */
-var ROUTES = ['archivadas', 'resumen', 'estadisticas', 'calendario', 'cuentas', 'cuenta', 'empresas', 'retiros', 'costes', 'noticias', 'riesgo', 'datos', 'cuaderno'];
+var ROUTES = ['archivadas', 'resumen', 'estadisticas', 'calendario', 'cuentas', 'cuenta', 'empresas', 'retiros', 'costes', 'beneficio', 'rentabilidad', 'curva', 'riesgo', 'datos', 'cuaderno'];
 function route() { var h = (location.hash || '').slice(1); return ROUTES.indexOf(h) >= 0 ? h : 'resumen'; }
 function seg(act, cur, opts) { return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-act="' + act + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
 function tile(ic, v, l, s, cls, pill, viz) { return '<div class="tile' + (viz ? ' hv' : '') + '">' + (viz ? '<div class="tviz">' + viz + '</div>' : '') + '<div class="tl" style="display:contents"><div class="ti"><span class="ic">' + ico(ic) + '</span>' + (pill || '') + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="l">' + l + '</div><div class="s">' + s + '</div></div></div>'; }
@@ -2278,7 +2316,7 @@ function vResumenBase() {
   var sevL = ['Urgente', 'Atención', 'Listo'], sevC = ['neg', 'warn', 'pos'];
   h += '<div class="card"><div class="chead"><div><h2>Qué hacer hoy</h2><p class="sub">Tus cuentas por prioridad, con lo que les falta</p></div><button class="link" data-act="go" data-v="riesgo">Ver todo</button></div>' +
     (selR ? '<div class="qd"><div class="ql">' + (items.length ? items.map(function (it) { var a = rowOf(it.acc).a; return '<button type="button" class="qi' + (it.acc === selId ? ' on' : '') + '" data-act="qsel" data-v="' + esc(it.acc) + '"><span class="pill ' + sevC[it.sev] + '">' + sevL[it.sev] + '</span><b>' + esc(a.name) + '</b><small>' + esc(it.text.replace(a.name + ': ', '')) + '</small></button>'; }).join('') : '<div class="empty">Todo en orden. No hay nada urgente.</div>') +
-    '<p class="note">' + (nh ? 'Próximo dato de impacto alto: <b>' + esc(nh.name) + '</b> · ' + eta(nh.t) : (NEWS.inClaude ? 'El calendario en directo solo carga en el archivo .html o la app.' : 'Sin datos de impacto alto cargados.')) + '</p></div>' + queueDetail(selR) + '</div>' : '<div class="empty">Añade una cuenta para ver aquí lo que necesita tu atención.</div>') + '</div>';
+    '</div>' + queueDetail(selR) + '</div>' : '<div class="empty">Añade una cuenta para ver aquí lo que necesita tu atención.</div>') + '</div>';
   /* resultado por cuenta + últimos días */
   var pm = {}; S.days.forEach(function (d) { if (d.date >= T.ms && d.date <= TODAY) pm[d.acc] = (pm[d.acc] || 0) + d.pnl; });
   var bars = act.map(function (r) { return { r: r, v: pm[r.a.id] || 0 }; }).sort(function (x, y) { return y.v - x.v; }).slice(0, 8), bmx = Math.max.apply(null, bars.map(function (b) { return Math.abs(b.v); }).concat([1]));
@@ -2880,10 +2918,10 @@ function openCalDay(who, date) {
   var pay = who === 'a' ? S.payouts.filter(function (p) { return p.acc === UI.acc && p.date === date; }) : [];
   openModal('<h2 style="text-transform:capitalize">' + fDL(date) + '</h2><p class="sub">Resultado del día: <b class="' + sgn(v.pnl) + '">' + money(v.pnl, true) + '</b> · ' + v.trades + ' operaciones' + (who === 'g' ? ' · ' + v.n + (v.n === 1 ? ' cuenta' : ' cuentas') : '') + '</p><div class="tw"><table><thead><tr><th>Cuenta</th><th class="r">Op.</th><th class="r">Resultado</th><th>Nota</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (pay.length ? '<p class="note">Retiro ese día: ' + money(pay.reduce(function (s, p) { return s + p.amount; }, 0)) + '</p>' : '') + '<div class="foot"><button type="button" class="btn ghost" data-act="closeModal">Cerrar</button></div>');
 }
-var VIEWS = { resumen: vResumen, estadisticas: vStats, calendario: vCalendario, cuentas: vCuentas, cuenta: vCuenta, empresas: vEmpresas, retiros: vRetiros, costes: vCostes, noticias: vNoticias, riesgo: vRiesgo, datos: vDatos, cuaderno: vCuaderno, archivadas: vArchivadas };
+var VIEWS = { resumen: vResumen, estadisticas: vStats, calendario: vCalendario, cuentas: vCuentas, cuenta: vCuenta, empresas: vEmpresas, retiros: vRetiros, costes: vCostes, beneficio: vBeneficio, rentabilidad: vRentabilidad, curva: vCurva, noticias: vNoticias, riesgo: vRiesgo, datos: vDatos, cuaderno: vCuaderno, archivadas: vArchivadas };
 
 /* ---------- estructura: menú, resumen lateral ---------- */
-var NAV = [['Panel', [['resumen', 'Resumen', 'home'], ['estadisticas', 'Estadísticas', 'chart'], ['calendario', 'Calendario', 'cal']]], ['Cuentas', [['cuentas', 'Cuentas', 'layers'], ['archivadas', 'Archivadas', 'box'], ['empresas', 'Empresas', 'build'], ['retiros', 'Retiros', 'cash'], ['costes', 'Costes', 'tag']]], ['Mercado', [['noticias', 'Noticias', 'news']]], ['Control', [['riesgo', 'Riesgo y alertas', 'shield'], ['datos', 'Datos y ajustes', 'sliders']]]];
+var NAV = [['Panel', [['resumen', 'Resumen', 'home'], ['estadisticas', 'Estadísticas', 'chart'], ['curva', 'Curva de capital', 'trend'], ['calendario', 'Calendario', 'cal']]], ['Cuentas', [['cuentas', 'Cuentas', 'layers'], ['archivadas', 'Archivadas', 'box'], ['empresas', 'Empresas', 'build'], ['retiros', 'Retiros', 'cash'], ['costes', 'Costes', 'tag'], ['beneficio', 'Beneficio real', 'cash'], ['rentabilidad', 'Rentabilidad', 'target']]], ['Control', [['riesgo', 'Riesgo y alertas', 'shield'], ['datos', 'Datos y ajustes', 'sliders']]]];
 if (TC_PHOTO) NAV.splice(1, 0, ['Notas', [['cuaderno', 'Cuaderno', 'book']]]);
 /* ---------- celebraciones y avisos ---------- */
 function celebrate(kind, title, sub, amount) {
@@ -2945,7 +2983,7 @@ function avStyle() { var p = avGet(); return p ? ' style="background-image:url('
 function renderChrome() {
   if (!CTX) return;
   var cur = route() === 'cuenta' ? 'cuentas' : route(), bad = CTX.alerts.filter(function (a) { return a.kind !== 'ok'; }).length, elig = CTX.act.filter(function (r) { return r.m.status.text === 'Retiro posible'; }).length, hi = highToday();
-  var badges = { cuentas: [CTX.act.length, ''], archivadas: [S.accounts.length - CTX.act.length, ''], retiros: [elig, ''], noticias: [hi, hi ? 'warn' : ''], riesgo: [bad, CTX.alerts.some(function (a) { return a.kind === 'bad'; }) ? 'bad' : 'warn'] };
+  var badges = { cuentas: [CTX.act.length, ''], archivadas: [S.accounts.length - CTX.act.length, ''], retiros: [elig, ''], riesgo: [bad, CTX.alerts.some(function (a) { return a.kind === 'bad'; }) ? 'bad' : 'warn'] };
   $('#nav').innerHTML = NAV.map(function (g) { return '<div class="grp">' + g[0] + '</div>' + g[1].map(function (i) { var b = badges[i[0]]; return '<a href="#' + i[0] + '" title="' + i[1] + '"' + (cur === i[0] ? ' aria-current="page"' : '') + '>' + ico(i[2]) + '<span>' + i[1] + '</span>' + (b && b[0] ? '<span class="badge ' + b[1] + '">' + b[0] + '</span>' : '') + '</a>'; }).join(''); }).join('');
   var T = accountsTotals(), g = +S.settings.goal || 0;
   $('#goal').innerHTML = g > 0 ? '<div class="row"><b>Objetivo del mes</b><span class="num">' + Math.max(0, Math.round(T.month / g * 100)) + ' %</span></div><div class="bar"><i style="width:' + Math.max(0, Math.min(100, T.month / g * 100)) + '%"></i></div><div class="row" style="margin-top:6px;opacity:.75"><span class="num">' + money(T.month, true) + '</span><span class="num">de ' + money(g) + '</span></div>' : '<div class="row"><b>Objetivo del mes</b></div><div class="row" style="margin-top:6px;opacity:.8"><span>Aún sin fijar. <a href="#datos">Fijar objetivo</a></span></div>';
@@ -3083,15 +3121,81 @@ function guardDemo() {
 }
 function activeAccs() { return S.accounts.filter(function (a) { return !a.archived; }); }
 var daySel = [];
+
+var UP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l6-6 4 4 6-7"/><path d="M15 7h5v5"/></svg>', DN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l6 6 4-4 6 7"/><path d="M15 17h5v-5"/></svg>';
+function signSeg(neg) { return '<div class="dsg" id="d-sign" data-s="' + (neg ? -1 : 1) + '" role="group" aria-label="Ganancia o pérdida"><i class="th" aria-hidden="true"></i><button type="button" data-act="daySign" data-v="1" aria-pressed="' + !neg + '">' + UP_SVG + 'Ganancia</button><button type="button" data-act="daySign" data-v="-1" aria-pressed="' + !!neg + '">' + DN_SVG + 'Pérdida</button></div>'; }
+function amtField(val, neg, quick) { return '<div class="amt" id="d-amt" data-s="' + (neg ? -1 : 1) + '"><span class="sg" aria-hidden="true"></span><span class="cur">$</span><input type="text" id="d-pnl" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Importe en dólares"' + (val != null ? ' value="' + val + '"' : '') + '><span class="unit">USD</span></div>' + (quick ? '<div class="qa">' + [100, 250, 500, 1000].map(function (n) { return '<button type="button" class="chip" data-act="amtAdd" data-v="' + n + '">+' + n + '</button>'; }).join('') + '</div>' : ''); }
+function resultField(val, neg, quick) { return '<div class="f wide"><span>Resultado del día</span>' + signSeg(neg) + amtField(val, neg, quick) + '</div>'; }
+function stepperField(v) { return '<div class="f wide"><span>Operaciones</span><div class="stp"><button type="button" class="sm" data-act="tradesStep" data-v="-1" aria-label="Una operación menos">−</button><input type="number" id="d-trades" min="0" step="1" inputmode="numeric" value="' + v + '" aria-label="Número de operaciones"><button type="button" class="sp" data-act="tradesStep" data-v="1" aria-label="Una operación más">+</button></div></div>'; }
+function dateField() { return '<div class="f wide"><span>Fecha</span><div class="dateb"><button type="button" class="dn" data-act="dateStep" data-v="-1" aria-label="Día anterior">' + ico('back') + '</button><div class="dc"><span class="dci">' + ico('cal') + '</span><div class="dtx"><b id="d-dl"></b><small id="d-ds"></small></div><em id="d-rel"></em><input type="date" id="d-date" value="' + TODAY + '" max="' + TODAY + '" aria-label="Fecha del día"></div><button type="button" class="dn" id="d-nx" data-act="dateStep" data-v="1" aria-label="Día siguiente"><span style="display:inline-flex;transform:rotate(180deg)">' + ico('back') + '</span></button></div><div class="dqs"><button type="button" class="chip" data-act="dateSet" data-v="0">Hoy</button><button type="button" class="chip" data-act="dateSet" data-v="-1">Ayer</button></div></div>'; }
+function dateSync() {
+  var i = $('#d-date'); if (!i) return; if (!i.value || i.value > TODAY) i.value = TODAY;
+  var d = pd(i.value), w = d.toLocaleDateString('es-ES', { weekday: 'long' }), diff = Math.round((pd(TODAY) - d) / 864e5);
+  $('#d-dl').textContent = w.charAt(0).toUpperCase() + w.slice(1); $('#d-ds').textContent = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  $('#d-rel').textContent = diff === 0 ? 'Hoy' : diff === 1 ? 'Ayer' : 'Hace ' + diff + ' días';
+  $$('.dqs .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(+c.getAttribute('data-v') === -diff)); });
+  var nx = $('#d-nx'); if (nx) nx.disabled = i.value >= TODAY;
+}
+/* ---------- Beneficio real, Rentabilidad y Curva de capital ---------- */
+function vBeneficio() {
+  var now = new Date(), ex = S.expenses;
+  var paid = S.payouts.reduce(function (s, p) { return s + p.amount; }, 0), cardCost = S.accounts.reduce(function (s, a) { return s + (+a.cost || 0); }, 0);
+  var expT = ex.reduce(function (s, e) { return s + e.amount; }, 0), spend = expT + cardCost, net = paid - spend;
+  var inM = function (arr, from, to) { return arr.filter(function (x) { return x.date >= from && x.date <= to; }).reduce(function (s, x) { return s + x.amount; }, 0); };
+  var bk = []; for (var i = 6; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i, 1), from = ymd(d), to = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)); bk.push({ label: MES3[d.getMonth()], long: d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }), p: inM(S.payouts, from, to), e: inM(ex, from, to) }); }
+  var tmN = bk[6].p - bk[6].e, pmN = bk[5].p - bk[5].e;
+  var kind = function (k) { var l = ex.filter(function (e) { return e.kind === k; }); return { n: l.length, v: l.reduce(function (s, e) { return s + e.amount; }, 0) }; };
+  var kc = kind('cuenta'), kr = kind('reset'), ko = { n: ex.length - kc.n - kr.n, v: expT - kc.v - kr.v };
+  var mx = Math.max.apply(null, bk.map(function (b) { return Math.max(b.p, b.e); }).concat([1])), W = 720, H = 250, pl = 50, pr = 6, pt = 12, pb = 26, tk = ticks(0, mx);
+  var y = function (v) { return pt + (tk.hi - v) / (tk.hi - tk.lo) * (H - pt - pb); }, step = (W - pl - pr) / bk.length, bw = Math.min(26, step * 0.3), g = '', bars = '';
+  tk.t.forEach(function (v) { g += '<line class="gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (pl - 8) + '" y="' + (y(v) + 3.5) + '" text-anchor="end">' + kfmt(v) + '</text>'; });
+  bk.forEach(function (b, i) {
+    var cx = pl + step * (i + 0.5), tip = tipAttr(b.long + '\nRetirado ' + money(b.p) + '\nGastado ' + money(b.e) + '\nNeto ' + money(b.p - b.e, true));
+    [[b.p, 'var(--pos-bar)', -bw - 1], [b.e, 'var(--neg-bar)', 1]].forEach(function (z) { bars += '<rect class="bar-rect" x="' + (cx + z[2]) + '" y="' + y(z[0]) + '" width="' + bw + '" height="' + Math.max(y(0) - y(z[0]), z[0] ? 2 : 0) + '" rx="4" fill="' + z[1] + '"' + tip + '/>'; });
+    bars += '<rect x="' + (cx - step / 2) + '" y="' + pt + '" width="' + step + '" height="' + (H - pt - pb) + '" fill="transparent"' + tip + '/><text x="' + cx + '" y="' + (H - 7) + '" text-anchor="middle">' + esc(b.label) + '</text>';
+  });
+  var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Retirado y gastado por mes">' + g + bars + '</svg>';
+  var item = function (n, sub, v) { return '<div class="item"><span class="dot"></span><div style="flex:1"><p><b>' + n + '</b></p><small>' + sub + '</small></div><b class="num neg">' + money(-v, true) + '</b></div>'; };
+  var h = pageHead('Beneficio real', 'Lo que has retirado menos lo que has gastado de verdad', '') + demoBanner();
+  h += '<div class="grid k4" style="margin-bottom:16px">' + tile('cash', money(net, true), 'Beneficio real', 'Retirado − gastado', sgn(net)) + tile('trend', money(paid), 'Retirado', S.payouts.length + (S.payouts.length === 1 ? ' retiro' : ' retiros')) + tile('tag', money(spend), 'Gastado', ex.length + ' compras' + (cardCost ? ' + ' + money(cardCost) + ' en fichas de cuenta' : '')) + tile('cal', money(tmN, true), 'Este mes', 'Mes anterior ' + money(pmN, true), sgn(tmN)) + '</div>';
+  h += '<div class="grid r21"><div class="card"><div class="chead"><div><h2>Retirado y gastado por mes</h2><p class="sub">Verde: retirado · Rojo: gastado · Últimos 7 meses</p></div></div>' + svg + '</div>' +
+    '<div class="card"><div class="chead"><div><h2>En qué se ha ido</h2><p class="sub">Todo el historial</p></div></div><div class="list">' + item('Cuentas nuevas', kc.n + ' compras', kc.v) + item('Resets', kr.n + ' resets', kr.v) + (ko.n ? item('Otros', ko.n + ' compras', ko.v) : '') + (cardCost ? item('Costes en fichas', 'Coste indicado en cada cuenta', cardCost) : '') + '</div></div></div>';
+  return h;
+}
+function vRentabilidad() {
+  var f = UI.rf || 'fond', rows = S.accounts.filter(function (a) { return f === 'todas' || (f === 'fond' ? a.kind === 'funded' : a.kind !== 'funded'); }).map(function (a) {
+    var paid = S.payouts.filter(function (p) { return p.acc === a.id; }).reduce(function (s, p) { return s + p.amount; }, 0), pnl = S.days.filter(function (d) { return d.acc === a.id; }).reduce(function (s, d) { return s + d.pnl; }, 0), cost = +a.cost || 0;
+    return { a: a, paid: paid, pnl: pnl, cost: cost, net: paid - cost };
+  }).sort(function (x, y) { return y.net - x.net; });
+  var tp = rows.reduce(function (s, r) { return s + r.paid; }, 0), tc = rows.reduce(function (s, r) { return s + r.cost; }, 0), best = rows.filter(function (r) { return r.paid > 0; })[0];
+  var h = pageHead('Rentabilidad', 'Qué ha cobrado y qué ha costado cada cuenta', '<div class="seg" role="group" aria-label="Tipo de cuenta">' + [['fond', 'Fondeadas'], ['eval', 'Evaluaciones'], ['todas', 'Todas']].map(function (o) { return '<button type="button" data-act="rentf" data-v="' + o[0] + '" aria-pressed="' + (f === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>') + demoBanner();
+  h += '<div class="grid k4" style="margin-bottom:16px">' + tile('cash', money(tp), 'Retirado', rows.length + (rows.length === 1 ? ' cuenta' : ' cuentas')) + tile('tag', money(tc), 'Coste', 'Según la ficha de cada cuenta') + tile('trend', money(tp - tc, true), 'Neto', 'Retirado − coste', sgn(tp - tc)) + tile('target', best ? money(best.paid) : '—', 'Mejor cuenta', best ? esc(best.a.name) : 'Aún sin retiros') + '</div>';
+  h += '<div class="card"><div class="chead"><div><h2>Por cuenta</h2><p class="sub">Ordenadas por neto</p></div></div>' + (rows.length ? '<div class="tw"><table><thead><tr><th>Cuenta</th><th>Empresa</th><th class="r">Coste</th><th class="r">Retirado</th><th class="r">Neto</th><th class="r">Resultado</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td><b>' + esc(r.a.name) + '</b>' + (r.a.archived ? ' <span class="pill">Archivada</span>' : '') + '</td><td>' + esc(r.a.firm || '—') + '</td><td class="r num">' + (r.cost ? money(r.cost) : '—') + '</td><td class="r num">' + money(r.paid) + '</td><td class="r num ' + sgn(r.net) + '">' + money(r.net, true) + '</td><td class="r num ' + sgn(r.pnl) + '">' + money(r.pnl, true) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">No hay cuentas de este tipo.</div>') + '</div>';
+  h += '<p class="note" style="margin:12px 4px">El coste sale del campo Coste de cada cuenta. Los gastos del historial no están ligados a una cuenta concreta; los ves en Costes y en Beneficio real.</p>';
+  return h;
+}
+function vCurva() {
+  var rg = UI.cr || 'todo', act = {}; activeAccs().forEach(function (a) { act[a.id] = 1; });
+  var by = {}; S.days.forEach(function (d) { if (act[d.acc]) by[d.date] = (by[d.date] || 0) + d.pnl; });
+  var from = rg === '7' ? ymd(addD(pd(TODAY), -6)) : rg === 'mes' ? TODAY.slice(0, 8) + '01' : rg === 'anio' ? TODAY.slice(0, 4) + '-01-01' : '';
+  var keys = Object.keys(by).sort().filter(function (k) { return k >= from && k <= TODAY; }), pts = [], c = 0, peak = 0, dd = 0, ddK = '', ddPeak = 0, worst = null, green = 0, streak = 0;
+  keys.forEach(function (k) { var v = by[k]; c += v; pts.push({ v: Math.round(c * 100) / 100, l: fDL(k), k: k }); if (c > peak) peak = c; if (peak - c > dd) { dd = peak - c; ddK = k; ddPeak = peak; } if (worst === null || v < worst.v) worst = { v: v, k: k }; if (v > 0) { green++; streak++; } else streak = 0; });
+  var rec = ''; if (dd > 0) { var after = keys.filter(function (k, i) { return k > ddK && pts[i].v >= ddPeak; })[0]; rec = after ? 'Recuperada el ' + fDL(after) : 'Aún sin recuperar'; }
+  var last = keys.length ? by[keys[keys.length - 1]] : 0, lk = keys.length ? keys[keys.length - 1] : '';
+  var h = pageHead('Curva de capital', 'El resultado acumulado de tus cuentas activas, día a día', seg('curvr', rg, [['7', '7 d'], ['mes', 'Mes'], ['anio', 'Año'], ['todo', 'Todo']])) + demoBanner();
+  h += '<div class="grid k4" style="margin-bottom:16px">' + tile('trend', money(c, true), 'Resultado acumulado', keys.length + (keys.length === 1 ? ' día operado' : ' días operados'), sgn(c)) + tile('candle', money(last, true), 'Último día', lk ? fDL(lk) : 'Sin días', sgn(last)) + tile('shield', dd ? money(-dd, true) : '—', 'Mayor caída desde el máximo', dd ? fDL(ddK) + ' · ' + rec : 'Sin caídas', dd ? 'neg' : '') + tile('chart', keys.length ? Math.round(green / keys.length * 100) + ' %' : '—', 'Días verdes', 'Racha actual: ' + streak + (streak === 1 ? ' día' : ' días') + (worst ? ' · peor día ' + money(worst.v, true) : '')) + '</div>';
+  h += '<div class="card"><div class="chead"><div><h2>Curva</h2><p class="sub">' + (from ? 'Desde el ' + fDL(from) : 'Desde tu primer día') + '</p></div></div>' + (pts.length ? lineChart([{ v: 0, l: 'Inicio' }].concat(pts), 'cv') : '<div class="empty">No hay días registrados en este periodo.</div>') + '</div>';
+  return h;
+}
 function openDay(pre) {
   if (guardDemo()) return; var list = activeAccs();
   if (!list.length) { openModal('<h2>Primero crea una cuenta</h2><p class="sub">Necesitas al menos una cuenta para registrar días.</p><div class="foot"><button class="btn ghost" data-act="closeModal">Cerrar</button><button class="btn" data-act="openAcc" data-v="new">Nueva cuenta</button></div>'); return; }
   daySel = pre && list.some(function (a) { return a.id === pre; }) ? [pre] : (list.length === 1 ? [list[0].id] : daySel.filter(function (id) { return list.some(function (a) { return a.id === id; }); }));
   openModal('<h2>Registrar día</h2><p class="sub">Marca una o varias cuentas: se guarda el mismo resultado en todas. Si ya había un día en esa fecha, se reemplaza.</p><form id="day-form" novalidate><div class="fgrid"><div class="wide"><div class="chead" style="margin-bottom:8px"><span style="font-weight:700;font-size:12px;color:var(--ink2)">Cuentas</span><span class="chips"><button type="button" class="chip" data-act="daysAll">Todas</button><button type="button" class="chip" data-act="daysNone">Ninguna</button></span></div><div class="checks" id="day-accs">' + dayChecks() + '</div></div>' +
-    '<label class="f"><span>Fecha</span><input type="date" id="d-date" value="' + TODAY + '" max="' + TODAY + '"></label><div class="f wide"><span>Resultado del día (USD)</span><div class="pnlin"><div class="seg" id="d-sign" role="group" aria-label="Ganancia o pérdida"><button type="button" data-act="daySign" data-v="1" aria-pressed="true">Ganancia</button><button type="button" data-act="daySign" data-v="-1" aria-pressed="false">Pérdida</button></div><input type="text" id="d-pnl" inputmode="decimal" autocomplete="off" placeholder="Importe, por ejemplo 250"></div></div><label class="f"><span>Operaciones</span><input type="number" id="d-trades" min="0" step="1" value="0"></label><label class="f wide"><span>Nota (opcional)</span><input type="text" id="d-note" maxlength="160" placeholder="Qué hiciste bien y qué cambiarías"></label></div>' +
+    dateField() + resultField(null, false, true) + stepperField(0) + '<label class="f wide"><span>Nota (opcional)</span><input type="text" id="d-note" maxlength="160" placeholder="Qué hiciste bien y qué cambiarías"></label></div>' +
     '<p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="pulse" title="Reinicia la inactividad sin guardar resultado">Solo marcar actividad</button><button type="button" class="btn ghost" data-act="closeModal">Cancelar</button><button type="submit" class="btn">Guardar día</button></div></form>');
   $('#day-form').addEventListener('submit', function (e) { e.preventDefault(); saveDay(); });
-  $('#d-pnl').addEventListener('input', dayHint);
+  $('#d-pnl').addEventListener('input', dayHint); $('#d-date').addEventListener('change', dateSync); $('#d-date').addEventListener('input', dateSync); dateSync();
 }
 function readPnl() {
   var inp = $('#d-pnl'); if (!inp) return NaN;
@@ -3116,7 +3220,7 @@ function saveDay() {
 function openEditDay(id) {
   if (guardDemo()) return; var d = S.days.filter(function (x) { return x.id === id; })[0]; if (!d) return;
   var a = S.accounts.filter(function (x) { return x.id === d.acc; })[0], neg = d.pnl < 0;
-  openModal('<h2>Editar día</h2><p class="sub">' + esc(a ? a.name : 'Cuenta') + ' · ' + fDL(d.date) + '</p><form id="ed-form" novalidate><div class="fgrid"><div class="f wide"><span>Resultado del día (USD)</span><div class="pnlin"><div class="seg" id="d-sign" role="group" aria-label="Ganancia o pérdida"><button type="button" data-act="daySign" data-v="1" aria-pressed="' + (!neg) + '">Ganancia</button><button type="button" data-act="daySign" data-v="-1" aria-pressed="' + neg + '">Pérdida</button></div><input type="text" id="d-pnl" inputmode="decimal" autocomplete="off" value="' + Math.abs(d.pnl) + '"></div></div><label class="f"><span>Operaciones</span><input type="number" id="d-trades" min="0" step="1" value="' + (d.trades || 0) + '"></label><label class="f wide"><span>Nota (opcional)</span><input type="text" id="d-note" maxlength="160" value="' + esc(d.note || '') + '"></label></div><p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="closeModal">Cancelar</button><button type="submit" class="btn">Guardar cambios</button></div></form>');
+  openModal('<h2>Editar día</h2><p class="sub">' + esc(a ? a.name : 'Cuenta') + ' · ' + fDL(d.date) + '</p><form id="ed-form" novalidate><div class="fgrid">' + resultField(Math.abs(d.pnl), neg, false) + stepperField(d.trades || 0) + '<label class="f wide"><span>Nota (opcional)</span><input type="text" id="d-note" maxlength="160" value="' + esc(d.note || '') + '"></label></div><p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="closeModal">Cancelar</button><button type="submit" class="btn">Guardar cambios</button></div></form>');
   $('#d-pnl').addEventListener('input', dayHint);
   $('#ed-form').addEventListener('submit', function (e) {
     e.preventDefault(); var p = readPnl(); if (!isFinite(p)) return dst('Indica el resultado del día (puede ser negativo).', true);
@@ -3393,7 +3497,13 @@ var ACT = {
     Notification.requestPermission().then(function (p) { S.settings.notif = p === 'granted'; save(); render(); toast(p === 'granted' ? 'Avisos activados' : 'Permiso denegado. Puedes cambiarlo en Ajustes del iPhone.'); if (p === 'granted') notify('Avisos activados', 'Te avisaré de lo importante de tus cuentas.', 'tc-on'); });
   },
   notifTest: function () { if (notifState() !== 'granted') { toast('Primero activa los avisos'); return; } notify('Aviso de prueba', 'Así se verá un aviso de tus cuentas.', 'tc-test-' + Date.now()); },
-  daySign: function (t) { $$('#d-sign button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); dayHint(); var i = $('#d-pnl'); if (i) i.focus(); },
+  daySign: function (t) { var v = t.getAttribute('data-v'); $$('#d-sign button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); var sg = $('#d-sign'), am = $('#d-amt'); if (sg) sg.setAttribute('data-s', v); if (am) am.setAttribute('data-s', v); dayHint(); var i = $('#d-pnl'); if (i && !i.value) i.focus(); },
+  dateStep: function (t) { var i = $('#d-date'); if (!i) return; var n = ymd(addD(pd(i.value || TODAY), +t.getAttribute('data-v'))); if (n > TODAY) return; i.value = n; dateSync(); },
+  dateSet: function (t) { var i = $('#d-date'); if (!i) return; i.value = ymd(addD(pd(TODAY), +t.getAttribute('data-v'))); dateSync(); },
+  tradesStep: function (t) { var i = $('#d-trades'); if (!i) return; i.value = Math.max(0, (parseInt(i.value, 10) || 0) + +t.getAttribute('data-v')); },
+  amtAdd: function (t) { var i = $('#d-pnl'), c = readPnl(); if (!i) return; i.value = String(Math.round(((isFinite(c) ? Math.abs(c) : 0) + +t.getAttribute('data-v')) * 100) / 100); dayHint(); },
+  rentf: function (t) { UI.rf = t.getAttribute('data-v'); render(); },
+  curvr: function (t) { UI.cr = t.getAttribute('data-v'); render(); },
   menu: function () { document.body.classList.toggle('menu-open'); }
 };
 document.addEventListener('click', function (e) {
@@ -3424,7 +3534,7 @@ window.addEventListener('hashchange', function () { document.body.classList.remo
 /* ---------- búsqueda ---------- */
 $('#q').addEventListener('input', function () {
   var q = this.value.trim().toLowerCase(), box = $('#qres'); if (!q) { box.hidden = true; return; }
-  var secs = [['resumen', 'Resumen'], ['estadisticas', 'Estadísticas'], ['calendario', 'Calendario'], ['cuentas', 'Cuentas'], ['archivadas', 'Archivadas'], ['empresas', 'Empresas'], ['retiros', 'Retiros'], ['costes', 'Costes'], ['noticias', 'Noticias'], ['riesgo', 'Riesgo y alertas'], ['datos', 'Datos y ajustes']].filter(function (s) { return s[1].toLowerCase().indexOf(q) >= 0; });
+  var secs = [['resumen', 'Resumen'], ['estadisticas', 'Estadísticas'], ['calendario', 'Calendario'], ['cuentas', 'Cuentas'], ['archivadas', 'Archivadas'], ['empresas', 'Empresas'], ['retiros', 'Retiros'], ['costes', 'Costes'], ['beneficio', 'Beneficio real'], ['rentabilidad', 'Rentabilidad'], ['curva', 'Curva de capital'], ['riesgo', 'Riesgo y alertas'], ['datos', 'Datos y ajustes']].filter(function (s) { return s[1].toLowerCase().indexOf(q) >= 0; });
   var accs = S.accounts.filter(function (a) { return (a.name + ' ' + (a.firm || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
   var firms = {}; S.accounts.forEach(function (a) { if ((a.firm || '').toLowerCase().indexOf(q) >= 0) firms[a.firm] = 1; });
   var QACTS = [['Registrar día', 'openDay'], ['Registrar retiro', 'openPayout'], ['Registrar gasto', 'openExpense'], ['Pasar cuenta a fondeada', 'openPass'], ['Cambiar tema', 'openTheme']], actHtml = QACTS.filter(function (x) { return (x[1] !== 'openPayout' || CTX.act.some(function (r) { return r.m.status.text === 'Retiro posible'; })) && x[0].toLowerCase().indexOf(q) >= 0 || (q.length > 3 && ('registrar ' + x[0].toLowerCase()).indexOf(q) >= 0); }).map(function (x) { return '<button type="button" data-act="' + x[1] + '">' + x[0] + '<small>Acción</small></button>'; }).join('');
@@ -3517,11 +3627,11 @@ function aiLocal(q) {
     var ina = CTX.act.filter(function (r) { return r.m.inact; }).sort(function (a, b) { return b.m.inact.days - a.m.inact.days; }).slice(0, 6); if (!ina.length) return 'No tengo datos de actividad todavía.';
     return 'Días sin operar:\n' + ina.map(function (r) { return '• ' + r.a.name + ': ' + r.m.inact.days + ' d' + (r.a.inactDays > 0 ? ' (límite ' + r.a.inactDays + ')' : ''); }).join('\n');
   }
-  if (/ (titular|titulares|ultima hora|que ha pasado) /.test(t)) {
+  if (false && / (titular|titulares|ultima hora|que ha pasado) /.test(t)) {
     if (NEWS.inClaude) return 'Los titulares en directo solo se cargan en el archivo .html o en la aplicación de escritorio, no en esta página.';
     return NEWS.live.length ? 'Últimos titulares:\n' + NEWS.live.slice(0, 5).map(function (n) { return '• ' + n.title + ' (' + ago(n.t) + ')'; }).join('\n') : 'Todavía no he podido cargar titulares. Abre Noticias → Titulares para forzar la carga.';
   }
-  if (/ (noticia|noticias|datos|dato|calendario|cpi|nfp|fomc|ipc|nominas|festivo|festivos|importante) /.test(t) && !/ (cuenta|retir) /.test(t)) {
+  if (false && / (noticia|noticias|datos|dato|calendario|cpi|nfp|fomc|ipc|nominas|festivo|festivos|importante) /.test(t) && !/ (cuenta|retir) /.test(t)) {
     if (!NEWS.ff.length) return NEWS.inClaude ? 'En esta página no puedo descargar el calendario. En Noticias puedes pegar el de Forex Factory, o usa el archivo .html o la aplicación.' : 'Aún no tengo el calendario cargado. Abre Noticias → Actualizar y vuelvo a mirarlo.';
     var tm = ymd(addD(new Date(), 1)), want = / manana /.test(t) ? tm : TODAY, lab = want === tm ? 'mañana' : 'hoy';
     if (/ (proximo|siguiente) /.test(t)) { var nx = nextHigh(); return nx ? 'El próximo dato de impacto alto es ' + nx.name + ' (' + nx.cur + '), ' + new Date(nx.t).toLocaleString('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + ', ' + eta(nx.t) + '.' : 'No veo ningún dato de impacto alto próximo en el calendario cargado.'; }
