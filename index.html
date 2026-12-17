@@ -3766,6 +3766,9 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
   var B = document.body, on = false, closing = false, tm = 0, from = '', saved = 0, main = null, tap = null, mq = function () { return window.matchMedia('(max-width:700px)').matches; };
   var T = 'perspective(1100px) translate3d(min(236px,57vw),0,0) scale(.84) rotateY(-11deg)';
   function geom(sy, r) { var vh = window.innerHeight; main.style.transformOrigin = '50% ' + (sy + vh / 2) + 'px'; main.style.clipPath = 'inset(' + sy + 'px 0 calc(100% - ' + (sy + vh) + 'px) 0 round ' + r + 'px)'; main.style.backgroundPosition = '0 ' + sy + 'px'; }
+  var hid = [];
+  function hideOut(sy) { var vh = window.innerHeight, top = sy - 40, bot = sy + vh + 40, y = window.scrollY || 0; unhide(); main.querySelectorAll('*').forEach(function (el) { var r = el.getBoundingClientRect(); if (!r.height) return; var t = r.top + y; if (t >= bot || t + r.height <= top) { if (el.style.visibility !== 'hidden') { el.style.visibility = 'hidden'; hid.push(el); } } }); }
+  function unhide() { hid.forEach(function (el) { el.style.visibility = ''; }); hid = []; }
   function lock() { if (window.scrollY !== saved && location.hash === from) window.scrollTo(0, saved); }
   function stop(e) { var sd = e.target.closest && e.target.closest('.side'); if (sd && sd.scrollHeight > sd.clientHeight + 2) return; if (e.cancelable) e.preventDefault(); }
   function open() {
@@ -3774,7 +3777,7 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
     var sy = window.__menuSy != null ? window.__menuSy : (window.scrollY || 0); window.__menuSy = null; saved = sy; if (Math.abs((window.scrollY || 0) - sy) > 1) window.scrollTo(0, sy);
     from = location.hash; var cs = getComputedStyle(B), vh = window.innerHeight;
     main.classList.add('dwc'); main.style.transition = 'none'; main.style.backgroundColor = cs.backgroundColor; main.style.backgroundImage = cs.backgroundImage; main.style.backgroundRepeat = 'no-repeat'; main.style.backgroundSize = '100% ' + vh + 'px';
-    geom(sy, 0); B.classList.add('dw', 'dw-x'); void main.offsetWidth; main.style.transition = '';
+    geom(sy, 0); hideOut(sy); B.classList.add('dw', 'dw-x'); void main.offsetWidth; main.style.transition = '';
     tap = document.createElement('div'); tap.id = 'dwtap'; tap.addEventListener('click', function (e) { e.preventDefault(); B.classList.remove('menu-open'); }); B.appendChild(tap);
     window.addEventListener('scroll', lock, { passive: true }); document.addEventListener('touchmove', stop, { passive: false });
     B.classList.add('dw-in'); geom(sy, 38); main.style.transform = T;
@@ -3782,11 +3785,11 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
   function close() {
     if (!on || closing) return; closing = true; clearTimeout(tm); var changed = from !== location.hash, m = main;
     B.classList.remove('dw-in'); if (tap) { tap.remove(); tap = null; }
-    if (changed) { m.style.transition = 'none'; geom(0, 38); void m.offsetWidth; m.style.transition = ''; saved = 0; }
+    if (changed) { m.style.transition = 'none'; geom(0, 38); hideOut(0); void m.offsetWidth; m.style.transition = ''; saved = 0; }
     geom(changed ? 0 : saved, 0); m.style.transform = '';
     tm = setTimeout(function () {
       window.removeEventListener('scroll', lock); document.removeEventListener('touchmove', stop);
-      m.classList.remove('dwc'); ['transition', 'transform', 'clipPath', 'transformOrigin', 'backgroundColor', 'backgroundImage', 'backgroundRepeat', 'backgroundSize', 'backgroundPosition'].forEach(function (k) { m.style[k] = ''; });
+      unhide(); m.classList.remove('dwc'); ['transition', 'transform', 'clipPath', 'transformOrigin', 'backgroundColor', 'backgroundImage', 'backgroundRepeat', 'backgroundSize', 'backgroundPosition'].forEach(function (k) { m.style[k] = ''; });
       B.classList.remove('dw'); setTimeout(function () { if (!B.classList.contains('dw')) B.classList.remove('dw-x'); }, 120);
       if (!changed && Math.abs((window.scrollY || 0) - saved) > 1) window.scrollTo(0, saved);
       on = false; closing = false; main = null;
