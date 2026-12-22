@@ -872,6 +872,19 @@ body[data-tc="ios"] .tile.hi .ic,body[data-tc="iosn"] .tile.hi .ic,body[data-tc=
 .pnlin .seg button[data-v="-1"][aria-pressed="true"]{background:var(--neg-bar)!important;color:#fff!important}
 #d-pnl{font-size:20px!important;font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.pnlin{grid-template-columns:1fr}}
+.ac-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-bottom:16px}
+.ac-r{padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--card-line)}
+.ac-t{display:flex;justify-content:space-between;align-items:center;gap:10px}.ac-t b{font-size:15.5px}
+.ac-b{height:8px;border-radius:9px;background:rgba(127,140,160,.22);margin:11px 0 9px;overflow:hidden}.ac-b i{display:block;height:100%;border-radius:9px;background:var(--pos-bar);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.ac-r[data-s="warn"] .ac-b i{background:#f2b24a}.ac-r[data-s="bad"] .ac-b i{background:var(--neg-bar)}
+.ac-f{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink2)}.ac-f em{font-style:normal;font-weight:700;color:var(--ink);text-align:right}
+.ac-r .btn{margin-top:10px}
+.ac-hm{overflow-x:auto;padding:2px 4px 4px 0}.ac-hg{display:grid;gap:3px;align-items:center}
+.ac-hg .n{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.ac-hg .d{height:18px;border-radius:5px;background:rgba(127,140,160,.2)}.ac-hg .d.w{background:rgba(127,140,160,.07)}.ac-hg .d.g{background:var(--pos-bar)}.ac-hg .d.b{background:#4a8cf0}.ac-hg .d.t{box-shadow:0 0 0 2px var(--ink)}
+.ac-hg .h{font-size:10px;color:var(--ink2);text-align:center;height:14px;overflow:visible;white-space:nowrap}
+.ac-lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:14px}.ac-lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
 .dsg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:rgba(127,140,160,.14);border:1px solid rgba(127,140,160,.28)}
 .dsg .th{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;background:var(--pos-bar);box-shadow:0 8px 18px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .42s cubic-bezier(.3,1.3,.5,1),background .3s ease}
 .dsg[data-s="-1"] .th{transform:translateX(100%);background:var(--neg-bar)}
@@ -2098,7 +2111,7 @@ function nextHigh() { var n = Date.now(); return NEWS.ff.filter(function (e) { r
 function highToday() { return NEWS.ff.filter(function (e) { return e.imp === 'high' && e.cur === 'USD' && ymd(new Date(e.t)) === TODAY; }).length; }
 
 /* ---------- vistas ---------- */
-var ROUTES = ['archivadas', 'resumen', 'estadisticas', 'calendario', 'cuentas', 'cuenta', 'empresas', 'retiros', 'costes', 'beneficio', 'rentabilidad', 'curva', 'riesgo', 'datos', 'cuaderno'];
+var ROUTES = ['archivadas', 'resumen', 'estadisticas', 'calendario', 'cuentas', 'cuenta', 'empresas', 'retiros', 'costes', 'beneficio', 'rentabilidad', 'curva', 'actividad', 'riesgo', 'datos', 'cuaderno'];
 function route() { var h = (location.hash || '').slice(1); return ROUTES.indexOf(h) >= 0 ? h : 'resumen'; }
 function seg(act, cur, opts) { return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-act="' + act + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
 function tile(ic, v, l, s, cls, pill, viz) { return '<div class="tile' + (viz ? ' hv' : '') + '">' + (viz ? '<div class="tviz">' + viz + '</div>' : '') + '<div class="tl" style="display:contents"><div class="ti"><span class="ic">' + ico(ic) + '</span>' + (pill || '') + '</div><div class="v num ' + (cls || '') + '">' + v + '</div><div class="l">' + l + '</div><div class="s">' + s + '</div></div></div>'; }
@@ -2918,10 +2931,10 @@ function openCalDay(who, date) {
   var pay = who === 'a' ? S.payouts.filter(function (p) { return p.acc === UI.acc && p.date === date; }) : [];
   openModal('<h2 style="text-transform:capitalize">' + fDL(date) + '</h2><p class="sub">Resultado del día: <b class="' + sgn(v.pnl) + '">' + money(v.pnl, true) + '</b> · ' + v.trades + ' operaciones' + (who === 'g' ? ' · ' + v.n + (v.n === 1 ? ' cuenta' : ' cuentas') : '') + '</p><div class="tw"><table><thead><tr><th>Cuenta</th><th class="r">Op.</th><th class="r">Resultado</th><th>Nota</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (pay.length ? '<p class="note">Retiro ese día: ' + money(pay.reduce(function (s, p) { return s + p.amount; }, 0)) + '</p>' : '') + '<div class="foot"><button type="button" class="btn ghost" data-act="closeModal">Cerrar</button></div>');
 }
-var VIEWS = { resumen: vResumen, estadisticas: vStats, calendario: vCalendario, cuentas: vCuentas, cuenta: vCuenta, empresas: vEmpresas, retiros: vRetiros, costes: vCostes, beneficio: vBeneficio, rentabilidad: vRentabilidad, curva: vCurva, noticias: vNoticias, riesgo: vRiesgo, datos: vDatos, cuaderno: vCuaderno, archivadas: vArchivadas };
+var VIEWS = { resumen: vResumen, estadisticas: vStats, calendario: vCalendario, cuentas: vCuentas, cuenta: vCuenta, empresas: vEmpresas, retiros: vRetiros, costes: vCostes, beneficio: vBeneficio, rentabilidad: vRentabilidad, curva: vCurva, actividad: vActividad, noticias: vNoticias, riesgo: vRiesgo, datos: vDatos, cuaderno: vCuaderno, archivadas: vArchivadas };
 
 /* ---------- estructura: menú, resumen lateral ---------- */
-var NAV = [['Panel', [['resumen', 'Resumen', 'home'], ['estadisticas', 'Estadísticas', 'chart'], ['curva', 'Curva de capital', 'trend'], ['calendario', 'Calendario', 'cal']]], ['Cuentas', [['cuentas', 'Cuentas', 'layers'], ['archivadas', 'Archivadas', 'box'], ['empresas', 'Empresas', 'build'], ['retiros', 'Retiros', 'cash'], ['costes', 'Costes', 'tag'], ['beneficio', 'Beneficio real', 'cash'], ['rentabilidad', 'Rentabilidad', 'target']]], ['Control', [['riesgo', 'Riesgo y alertas', 'shield'], ['datos', 'Datos y ajustes', 'sliders']]]];
+var NAV = [['Panel', [['resumen', 'Resumen', 'home'], ['estadisticas', 'Estadísticas', 'chart'], ['curva', 'Curva de capital', 'trend'], ['calendario', 'Calendario', 'cal']]], ['Cuentas', [['cuentas', 'Cuentas', 'layers'], ['archivadas', 'Archivadas', 'box'], ['empresas', 'Empresas', 'build'], ['retiros', 'Retiros', 'cash'], ['costes', 'Costes', 'tag'], ['beneficio', 'Beneficio real', 'cash'], ['rentabilidad', 'Rentabilidad', 'target']]], ['Control', [['actividad', 'Actividad', 'pulse'], ['riesgo', 'Riesgo y alertas', 'shield'], ['datos', 'Datos y ajustes', 'sliders']]]];
 if (TC_PHOTO) NAV.splice(1, 0, ['Notas', [['cuaderno', 'Cuaderno', 'book']]]);
 /* ---------- celebraciones y avisos ---------- */
 function celebrate(kind, title, sub, amount) {
@@ -3185,6 +3198,40 @@ function vCurva() {
   var h = pageHead('Curva de capital', 'El resultado acumulado de tus cuentas activas, día a día', seg('curvr', rg, [['7', '7 d'], ['mes', 'Mes'], ['anio', 'Año'], ['todo', 'Todo']])) + demoBanner();
   h += '<div class="grid k4" style="margin-bottom:16px">' + tile('trend', money(c, true), 'Resultado acumulado', keys.length + (keys.length === 1 ? ' día operado' : ' días operados'), sgn(c)) + tile('candle', money(last, true), 'Último día', lk ? fDL(lk) : 'Sin días', sgn(last)) + tile('shield', dd ? money(-dd, true) : '—', 'Mayor caída desde el máximo', dd ? fDL(ddK) + ' · ' + rec : 'Sin caídas', dd ? 'neg' : '') + tile('chart', keys.length ? Math.round(green / keys.length * 100) + ' %' : '—', 'Días verdes', 'Racha actual: ' + streak + (streak === 1 ? ' día' : ' días') + (worst ? ' · peor día ' + money(worst.v, true) : '')) + '</div>';
   h += '<div class="card"><div class="chead"><div><h2>Curva</h2><p class="sub">' + (from ? 'Desde el ' + fDL(from) : 'Desde tu primer día') + '</p></div></div>' + (pts.length ? lineChart([{ v: 0, l: 'Inicio' }].concat(pts), 'cv') : '<div class="empty">No hay días registrados en este periodo.</div>') + '</div>';
+  return h;
+}
+
+function vActividad() {
+  var DN = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], fd = function (d) { return DN[d.getDay()] + ' ' + d.getDate() + ' ' + MES3[d.getMonth()]; };
+  var t0 = pd(TODAY), dow = (t0.getDay() + 6) % 7, rows = CTX.act.filter(function (r) { return r.m.inact; }).map(function (r) {
+    var q = r.m.inact, a = r.a, st = 'ok', frac = 0, chip = '', foot = '', em = '';
+    if (q.week) {
+      if (q.wkOk) { em = 'Cumplida · próxima: ' + fd(addD(t0, 11 - dow)); chip = '<span class="pill pos">Cumplida</span>'; }
+      else { st = (q.left <= 1 || q.over) ? 'bad' : 'warn'; frac = Math.min(1, (4 - q.left) / 4); em = q.over ? 'Fuera de plazo esta semana' : 'Opera antes del ' + fd(addD(t0, q.left)); chip = '<span class="pill ' + (st === 'bad' ? 'neg' : 'warn') + '">Pendiente</span>'; }
+      foot = 'Hace ' + q.days + (q.days === 1 ? ' día' : ' días') + ' · 1 trade por semana';
+    } else if (a.inactDays > 0) {
+      var left = q.left; st = left < 0 ? 'bad' : left <= 2 ? 'bad' : left <= 5 ? 'warn' : 'ok'; frac = Math.min(1, q.days / a.inactDays);
+      chip = '<span class="pill ' + (st === 'ok' ? 'pos' : st === 'warn' ? 'warn' : 'neg') + '">' + (left < 0 ? 'Superado' : left + ' d') + '</span>';
+      em = left < 0 ? 'Límite superado' : 'Límite: ' + fd(addD(t0, left)); foot = 'Hace ' + q.days + (q.days === 1 ? ' día' : ' días') + ' · límite ' + a.inactDays + ' d';
+    } else { chip = '<span class="pill">Sin límite</span>'; foot = 'Hace ' + q.days + (q.days === 1 ? ' día' : ' días') + ' sin operar'; em = 'Sin límite de inactividad'; }
+    return { r: r, st: st, frac: frac, chip: chip, foot: foot, em: em, days: q.days, left: q.week ? (q.wkOk ? 99 : q.left) : (a.inactDays > 0 ? q.left : 999) };
+  });
+  var rank = { bad: 0, warn: 1, ok: 2 }; rows.sort(function (x, y) { return rank[x.st] - rank[y.st] || y.frac - x.frac; });
+  var pend = rows.filter(function (x) { return x.st !== 'ok'; }).length;
+  var lastAny = ''; S.days.forEach(function (d) { if ((d.trades > 0 || d.pnl !== 0) && d.date <= TODAY && d.date > lastAny) lastAny = d.date; });
+  var streak = 0; if (lastAny) { for (var c = pd(lastAny), n = 0; n < 400; n++) { c = addD(c, 1); if (ymd(c) > TODAY) break; var wd = c.getDay(); if (wd !== 0 && wd !== 6) streak++; } }
+  var urg = rows.filter(function (x) { return x.left < 99; }).sort(function (x, y) { return x.left - y.left; })[0];
+  var h = pageHead('Actividad', 'Días sin operar y qué cuentas necesitan un trade', '') + demoBanner();
+  h += '<div class="grid k4" style="margin-bottom:16px">' + tile('pulse', String(rows.length), 'Cuentas activas', 'Con control de inactividad') + tile('bell', String(pend), 'Pendientes', pend ? 'Necesitan actividad pronto' : 'Todo al día', pend ? 'neg' : 'pos') + tile('clock', urg ? (urg.left < 0 ? 'Superado' : urg.left + (urg.left === 1 ? ' día' : ' días')) : '—', 'Más urgente', urg ? esc(urg.r.a.name) : 'Sin límites') + tile('cal', streak + (streak === 1 ? ' día' : ' días'), 'Sin operar', 'Días hábiles desde ' + (lastAny ? fd(pd(lastAny)) : '—')) + '</div>';
+  h += '<div class="ac-g">' + rows.map(function (x) { var a = x.r.a; return '<div class="ac-r" data-s="' + x.st + '"><div class="ac-t"><b>' + esc(a.name) + '</b>' + x.chip + '</div>' + (a.inactDays > 0 || x.r.m.inact.week ? '<div class="ac-b"><i style="width:' + Math.max(3, Math.round(x.frac * 100)) + '%"></i></div>' : '<div style="height:10px"></div>') + '<div class="ac-f"><span>' + x.foot + '</span><em>' + x.em + '</em></div>' + (x.st !== 'ok' ? '<button type="button" class="btn sm" data-act="actMark" data-v="' + esc(a.id) + '">' + ico('pulse') + 'Marcar actividad hoy</button>' : '') + '</div>'; }).join('') + '</div>';
+  var N = window.matchMedia('(max-width:700px)').matches ? 14 : 28, gc = ' style="grid-template-columns:' + (N === 14 ? 100 : 150) + 'px repeat(' + N + ',1fr)"', days = []; for (var i = N - 1; i >= 0; i--) days.push(addD(t0, -i));
+  var hm = '<div class="ac-hg"' + gc + '><span></span>' + days.map(function (d) { return '<span class="h">' + (d.getDay() === 1 || d.getDate() === 1 ? d.getDate() : '') + '</span>'; }).join('') + '</div><div class="ac-hg"' + gc.replace('style="', 'style="margin-top:2px;') + '>';
+  CTX.act.forEach(function (r) {
+    var by = {}; S.days.forEach(function (d) { if (d.acc === r.a.id) by[d.date] = d; });
+    hm += '<span class="n" title="' + esc(r.a.name) + '">' + esc(r.a.name.replace(/\s+/g, ' ').replace(/ Funded$/, '').replace('Lucid Flex ', 'Flex ').replace('Tradeify Select Flex', 'Tradeify Flex')) + '</span>' + days.map(function (d) { var k = ymd(d), x = by[k], on = x && (x.trades > 0 || x.pnl !== 0), wk = d.getDay() === 0 || d.getDay() === 6, cl = on ? (x.pnl !== 0 ? 'g' : 'b') : (wk ? 'w' : ''); return '<span class="d ' + cl + (k === TODAY ? ' t' : '') + '" title="' + esc(r.a.name) + ' · ' + fd(d) + (on ? (x.pnl !== 0 ? ' · operado' : ' · actividad mínima') : '') + '"></span>'; }).join('');
+  });
+  hm += '</div>';
+  h += '<div class="card"><div class="chead"><div><h2>Calendario de actividad</h2><p class="sub">Últimos ' + N + ' días · cada casilla es un día</p></div></div><div class="ac-hm">' + hm + '</div><div class="ac-lg"><span><i style="background:var(--pos-bar)"></i>Operado</span><span><i style="background:#4a8cf0"></i>Actividad mínima</span><span><i style="background:rgba(127,140,160,.2)"></i>Sin actividad</span><span><i style="background:rgba(127,140,160,.07);border:1px solid rgba(127,140,160,.3)"></i>Fin de semana</span></div></div>';
   return h;
 }
 function openDay(pre) {
@@ -3502,6 +3549,7 @@ var ACT = {
   dateSet: function (t) { var i = $('#d-date'); if (!i) return; i.value = ymd(addD(pd(TODAY), +t.getAttribute('data-v'))); dateSync(); },
   tradesStep: function (t) { var i = $('#d-trades'); if (!i) return; i.value = Math.max(0, (parseInt(i.value, 10) || 0) + +t.getAttribute('data-v')); },
   amtAdd: function (t) { var i = $('#d-pnl'), c = readPnl(); if (!i) return; i.value = String(Math.round(((isFinite(c) ? Math.abs(c) : 0) + +t.getAttribute('data-v')) * 100) / 100); dayHint(); },
+  actMark: function (t) { var id = t.getAttribute('data-v'), did = id + '_' + TODAY, ex = S.days.filter(function (d) { return d.id === did; })[0]; if (ex && (ex.trades > 0 || ex.pnl !== 0)) { toast('Hoy ya cuenta como actividad'); return; } if (ex) ex.trades = Math.max(1, ex.trades || 0); else S.days.push({ id: did, acc: id, date: TODAY, pnl: 0, trades: 1, note: 'Actividad mínima' }); save(); render(); toast('Actividad marcada'); },
   rentf: function (t) { UI.rf = t.getAttribute('data-v'); render(); },
   curvr: function (t) { UI.cr = t.getAttribute('data-v'); render(); },
   menu: function () { document.body.classList.toggle('menu-open'); }
@@ -3534,7 +3582,7 @@ window.addEventListener('hashchange', function () { document.body.classList.remo
 /* ---------- búsqueda ---------- */
 $('#q').addEventListener('input', function () {
   var q = this.value.trim().toLowerCase(), box = $('#qres'); if (!q) { box.hidden = true; return; }
-  var secs = [['resumen', 'Resumen'], ['estadisticas', 'Estadísticas'], ['calendario', 'Calendario'], ['cuentas', 'Cuentas'], ['archivadas', 'Archivadas'], ['empresas', 'Empresas'], ['retiros', 'Retiros'], ['costes', 'Costes'], ['beneficio', 'Beneficio real'], ['rentabilidad', 'Rentabilidad'], ['curva', 'Curva de capital'], ['riesgo', 'Riesgo y alertas'], ['datos', 'Datos y ajustes']].filter(function (s) { return s[1].toLowerCase().indexOf(q) >= 0; });
+  var secs = [['resumen', 'Resumen'], ['estadisticas', 'Estadísticas'], ['calendario', 'Calendario'], ['cuentas', 'Cuentas'], ['archivadas', 'Archivadas'], ['empresas', 'Empresas'], ['retiros', 'Retiros'], ['costes', 'Costes'], ['beneficio', 'Beneficio real'], ['rentabilidad', 'Rentabilidad'], ['curva', 'Curva de capital'], ['actividad', 'Actividad'], ['riesgo', 'Riesgo y alertas'], ['datos', 'Datos y ajustes']].filter(function (s) { return s[1].toLowerCase().indexOf(q) >= 0; });
   var accs = S.accounts.filter(function (a) { return (a.name + ' ' + (a.firm || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
   var firms = {}; S.accounts.forEach(function (a) { if ((a.firm || '').toLowerCase().indexOf(q) >= 0) firms[a.firm] = 1; });
   var QACTS = [['Registrar día', 'openDay'], ['Registrar retiro', 'openPayout'], ['Registrar gasto', 'openExpense'], ['Pasar cuenta a fondeada', 'openPass'], ['Cambiar tema', 'openTheme']], actHtml = QACTS.filter(function (x) { return (x[1] !== 'openPayout' || CTX.act.some(function (r) { return r.m.status.text === 'Retiro posible'; })) && x[0].toLowerCase().indexOf(q) >= 0 || (q.length > 3 && ('registrar ' + x[0].toLowerCase()).indexOf(q) >= 0); }).map(function (x) { return '<button type="button" data-act="' + x[1] + '">' + x[0] + '<small>Acción</small></button>'; }).join('');
