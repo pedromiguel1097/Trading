@@ -3833,13 +3833,14 @@ setTimeout(function () { var e = document.getElementById('splash'); if (e) e.rem
   function close() {
     if (!on || closing) return; closing = true; clearTimeout(tm); var changed = from !== location.hash, m = main;
     B.classList.remove('dw-in'); if (tap) { tap.remove(); tap = null; }
-    if (changed) { m.style.transition = 'none'; geom(0, 38); hideOut(0); void m.offsetWidth; m.style.transition = ''; saved = 0; }
+    if (changed) { window.scrollTo(0, 0); m.style.transition = 'none'; geom(0, 38); hideOut(0); void m.offsetWidth; m.style.transition = ''; saved = 0; }
     geom(changed ? 0 : saved, 0); m.style.transform = '';
     tm = setTimeout(function () {
       window.removeEventListener('scroll', lock); document.removeEventListener('touchmove', stop);
       unhide(); m.classList.remove('dwc'); ['transition', 'transform', 'clipPath', 'transformOrigin', 'backgroundColor', 'backgroundImage', 'backgroundRepeat', 'backgroundSize', 'backgroundPosition'].forEach(function (k) { m.style[k] = ''; });
       B.classList.remove('dw'); setTimeout(function () { if (!B.classList.contains('dw')) B.classList.remove('dw-x'); }, 120);
       if (!changed && Math.abs((window.scrollY || 0) - saved) > 1) window.scrollTo(0, saved);
+      if (changed) { window.scrollTo(0, 0); requestAnimationFrame(function () { window.scrollTo(0, 0); }); }
       on = false; closing = false; main = null;
     }, 580);
   }
