@@ -2131,13 +2131,14 @@ function statusPill(m) { return '<span class="pill ' + m.status.cls + '">' + esc
 function accountsTotals() {
   var act = CTX.act, ids = {}; act.forEach(function (r) { ids[r.a.id] = 1; });
   var dm = dateMap(ids), now = new Date(), ms = ymd(new Date(now.getFullYear(), now.getMonth(), 1)), ys = now.getFullYear() + '-01-01';
-  return { dm: dm, bal: act.reduce(function (s, r) { return s + r.m.bal; }, 0), today: sumRange(dm, TODAY, TODAY), month: sumRange(dm, ms, TODAY), year: sumRange(dm, ys, TODAY), ms: ms, ys: ys };
+  var live = act.filter(function (r) { return !r.m.breach; }), sz = function (k) { return live.filter(function (r) { return r.a.kind === k; }).reduce(function (s, r) { return s + (+r.a.size || 0); }, 0); };
+  return { dm: dm, bal: sz('funded') + sz('challenge'), balF: sz('funded'), balC: sz('challenge'), nF: live.filter(function (r) { return r.a.kind === 'funded'; }).length, nC: live.filter(function (r) { return r.a.kind !== 'funded'; }).length, today: sumRange(dm, TODAY, TODAY), month: sumRange(dm, ms, TODAY), year: sumRange(dm, ys, TODAY), ms: ms, ys: ys };
 }
 function totalCost() { return S.accounts.reduce(function (s, a) { return s + (+a.cost || 0); }, 0) + S.expenses.reduce(function (s, e) { return s + e.amount; }, 0); }
 function firmsData() {
   var f = {}; CTX.rows.forEach(function (r) {
     var k = r.a.firm || 'Sin empresa', x = f[k] || (f[k] = { name: k, rows: [], bal: 0, total: 0, month: 0, cost: 0, paid: 0 });
-    x.rows.push(r); if (!r.a.archived) x.bal += r.m.bal; x.total += r.m.total; x.cost += +r.a.cost || 0; x.paid += r.m.paid;
+    x.rows.push(r); if (!r.a.archived && !r.m.breach) x.bal += (+r.a.size || 0); x.total += r.m.total; x.cost += +r.a.cost || 0; x.paid += r.m.paid;
   });
   S.expenses.forEach(function (e) { var k = e.firm || 'Sin empresa', ex = Object.keys(f).filter(function (n) { return n.toLowerCase() === k.toLowerCase(); })[0] || k, x = f[ex] || (f[ex] = { name: ex, rows: [], bal: 0, total: 0, month: 0, cost: 0, paid: 0 }); x.cost += e.amount; });
   var known = {}; S.accounts.forEach(function (a) { known[a.id] = 1; });
@@ -2311,13 +2312,13 @@ function vResumenBase() {
   h += demoBanner();
   h += rmBlock(T, act);
   h += '<div class="grid k4 hero' + (UI._intro ? '' : ' intro') + '" style="margin:0 0 16px">' +
-    tileX('inv', 'cash', money(T.bal), 'Balance total', act.length + (act.length === 1 ? ' cuenta activa' : ' cuentas activas'), '', miniBars(T.dm)) +
+    tileX('inv', 'cash', money(T.bal), 'Balance total', 'Fondeadas ' + kfmt(T.balF) + ' · Challenges ' + kfmt(T.balC), '', miniBars(T.dm)) +
     tile('clock', money(T.today, true), 'Hoy', 'Todas las cuentas activas', sgn(T.today)) +
     tile('cal', money(T.month, true), 'Este mes', 'Desde el ' + fD(T.ms), sgn(T.month)) +
     tileX('hi', 'pulse', wins + loss ? Math.round(wins / (wins + loss) * 100) + ' %' : '—', 'Días ganadores', 'Últimos 30 días hábiles' + (gl > 0 ? ' · factor ' + (gw / gl).toFixed(2) : ''), '', dotMatrix(T.dm, wd)) + '</div>';
   h += '<div class="rs-dash">' + evolCard();
   h += '<div class="grid r21"><div class="card"><div class="chead"><div><h2>Resultado de tus cuentas</h2><p class="sub">' + money(shown, true) + ' ' + periodLabel(UI.period) + '</p></div>' + seg('period', UI.period, [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['anio', 'Año']]) + '</div>' + barChart(bk) + '</div>';
-  h += '<div class="card"><div class="chead"><div><h2>Capital por empresa</h2><p class="sub">Balance de cuentas activas</p></div></div>' + (firms.length ? donut(firms.map(function (f) { return { n: f.name, v: f.bal }; }), kfmt(firms.reduce(function (s, f) { return s + f.bal; }, 0)), 'en total') + '<div class="legend">' + firms.slice(0, 6).map(function (f, i) { return '<div><i style="background:' + PAL[i % PAL.length] + '"></i><span>' + esc(f.name) + '</span><span class="num ' + sgn(f.total) + '">' + money(f.total, true) + '</span></div>'; }).join('') + '</div>' : '<div class="empty">Sin cuentas activas.</div>') + '</div></div>';
+  h += '<div class="card"><div class="chead"><div><h2>Capital por empresa</h2><p class="sub">Tamaño de cuentas activas</p></div></div>' + (firms.length ? donut(firms.map(function (f) { return { n: f.name, v: f.bal }; }), kfmt(firms.reduce(function (s, f) { return s + f.bal; }, 0)), 'en total') + '<div class="legend">' + firms.slice(0, 6).map(function (f, i) { return '<div><i style="background:' + PAL[i % PAL.length] + '"></i><span>' + esc(f.name) + '</span><span class="num ' + sgn(f.total) + '">' + money(f.total, true) + '</span></div>'; }).join('') + '</div>' : '<div class="empty">Sin cuentas activas.</div>') + '</div></div>';
   UI._intro = 1;
   h += '<div class="grid k4 band" style="margin:16px 0">' +
     tile('trend', money(T.year, true), 'Este año', 'Desde el 1 de enero', sgn(T.year)) +
@@ -3701,7 +3702,7 @@ function aiLocal(q) {
   var p = aiPeriod(t);
   if (p && / (como voy|resultado|profit|ganado|gane|ganancia|beneficio|pnl|he hecho|llevo|perdido|cuanto) /.test(t)) return aiRes(p);
   if (/ (como voy|como llevo|como me va|resumen|balance) /.test(t)) {
-    var tt = accountsTotals(); return [['hoy', TODAY, TODAY], ['esta semana', ymd(monday(new Date())), TODAY], ['este mes', tt.ms, TODAY], ['este año', tt.ys, TODAY]].map(aiRes).join('\n') + '\nBalance de tus ' + CTX.act.length + ' cuentas activas: ' + money(tt.bal) + '.';
+    var tt = accountsTotals(); return [['hoy', TODAY, TODAY], ['esta semana', ymd(monday(new Date())), TODAY], ['este mes', tt.ms, TODAY], ['este año', tt.ys, TODAY]].map(aiRes).join('\n') + '\nBalance total (suma de tamaños) de tus cuentas vivas: ' + money(tt.bal) + ' (fondeadas ' + money(tt.balF) + ', challenges ' + money(tt.balC) + ').';
   }
   if (/ (dias ganadores|win ?rate|factor de beneficio|racha|estadisticas) /.test(t)) { var s30 = stats(dateMap(filterIds('all')), ymd(addD(new Date(), -29)), TODAY); return s30.n ? 'Últimos 30 días: ' + s30.n + ' días operados, ' + Math.round(s30.winRate || 0) + ' % ganadores, factor de beneficio ' + (s30.pf === Infinity ? '∞' : s30.pf === null ? '—' : s30.pf.toFixed(2)) + ', media por día ' + money(s30.avg, true) + ', racha perdedora máxima ' + s30.streak + '.' : 'Aún no hay días registrados en los últimos 30 días.'; }
   if (p) return aiRes(p);
