@@ -1869,6 +1869,19 @@ body[data-pro] .acctools .chips .chip{white-space:nowrap}
 .bento{grid-template-columns:repeat(2,minmax(0,1fr))}.bn{height:auto;font-size:52px;font-weight:650;line-height:1.05;letter-spacing:-.045em;margin-left:-2px}.bento .bx>p{margin-top:8px}
 .bk3{display:block;padding-top:22px}.bk3 button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:0 14px;border-radius:12px}.bk3 button+button{margin-top:6px}.bk3 small{font-size:14.5px}.bk3 b{flex:none;font-size:15px}
 @media (max-width:1023px) and (min-width:701px){.b3{grid-column:auto}}@media (max-width:700px){.bento{grid-template-columns:1fr}}
+/* calendario del resumen */
+.pcal .pt h2 a{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none}.pcal .pt h2 svg{width:17px;height:17px;transform:scaleX(-1);color:var(--ink2)}.pmt{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.pw span,.pw button{aspect-ratio:1/1.08}.pw button{align-content:center;gap:1px;line-height:1.2;padding:0}.pw button b{display:block;font-size:11px;font-weight:600;letter-spacing:-.03em;color:#fff}
+body[data-pro] .hm .c>span{font-size:12px!important;font-weight:500!important;color:inherit;opacity:.8}
+/* detalle de un día */
+.cd-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 20px}.cd-h>div{text-align:center;min-width:0}.cd-h>div b{display:block;font-size:50px;font-weight:650;line-height:1.08;letter-spacing:-.045em}.cd-h>div span{display:block;margin-top:4px;font-size:14.5px;color:var(--ink2)}
+.cn-b{flex:none;display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:50%;background:#26292E;color:var(--ink);cursor:pointer;transition:background .15s,transform .12s}.cn-b:hover{background:#31353B}.cn-b:active{transform:scale(.93)}.cn-b:disabled{opacity:.3;pointer-events:none}.cn-b svg{width:19px;height:19px}.cn-b.nx svg{transform:scaleX(-1)}
+.cd-s{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;margin:0 0 16px;font-size:14px;color:var(--ink2)}.cd-s b{color:var(--ink);font-weight:600}
+.cd-l{padding:4px 14px;border-radius:16px;background:#1E2125}.cd-l .dr{grid-template-columns:minmax(0,1fr) minmax(56px,26%) auto;width:100%;margin:0;padding:8px 0;border-radius:0;min-height:60px;gap:14px}.cd-l .dr:hover{background:none}.cd-l .dr+.dr{border-top:1px solid var(--hl)}.cd-l .dv{min-width:70px}.cd-l .dm b{font-weight:600}
+.cd-l.up .db{background:rgba(255,255,255,.08)}.cd-l.up .db i{left:0;right:auto;border-radius:3px}
+.cd-p{margin:16px 0 0;text-align:center;font-size:14.5px;color:var(--ink2)}.cd-p b{color:var(--ink)}.cd-t{margin:14px 0 2px;text-align:center;font-size:13px;color:var(--ink2)}
+.pcal .pt h2 a{font:inherit;letter-spacing:inherit}.dm small:not(:empty){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:700px){.cd-l .dr{grid-template-columns:minmax(0,1fr) 54px auto;gap:12px}}
 @media (display-mode:standalone) and (min-width:701px){body{padding-top:env(safe-area-inset-top)}body[data-pro] .top{top:env(safe-area-inset-top)!important}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><svg class="sk" viewBox="180 180 664 664"><defs><linearGradient id="skr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#BFC5CE"/></linearGradient><linearGradient id="skg" gradientUnits="userSpaceOnUse" x1="0" y1="326" x2="0" y2="698"><stop offset="0" stop-color="#5BE3A8"/><stop offset="1" stop-color="#2BAE76"/></linearGradient></defs><path class="k1" pathLength="1" d="M706.70 687.31A262 262 0 1 1 706.70 336.69" fill="none" stroke="url(#skr)" stroke-width="76" stroke-linecap="round"/><g fill="url(#skg)"><rect class="k2" x="495" y="326" width="34" height="372" rx="17"/><rect class="k3" x="440" y="396" width="144" height="232" rx="38"/></g></svg><p id="sk-t"></p></div>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -2575,7 +2588,7 @@ function proRow(r) {
   return '<button type="button" class="pr" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="pr-n"><b>' + esc(a.name.replace(/\s*Funded$/, '').replace(/\s+/g, ' ')) + '</b><small>' + esc(a.firm || 'Sin empresa') + '</small></span>' + proSpark(r) + '<span class="pr-m"><small>Margen hoy</small><b class="num' + (bad ? ' neg' : '') + '">' + c + '</b><i><u style="width:' + (p * 100).toFixed(0) + '%"></u></i></span><span class="pr-v"><b class="num">' + money(m.bal) + '</b><small class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</small></span></button>';
 }
 
-function shortN(a) { return a.name.replace(/\s*Funded$/, '').replace(/^Lucid (?=Flex)/, '').replace(/\s+/g, ' '); }
+function shortN(a) { return a.name.replace(/\s*Funded$/, '').replace(/^(Lucid|Tradeify) (?=Flex|Select)/, '').replace(/\s+/g, ' '); }
 function bento(act) {
   var L = act.filter(function (r) { return !r.m.breach && r.m.maxLoss !== null; }), sum = 0, cap = 0; L.forEach(function (r) { sum += r.m.maxLoss; cap += r.a.dailyPct > 0 && r.a.ddPct > 0 ? Math.min(r.m.dayLimit, r.m.ddUSD) : r.m.dayLimit || r.m.ddUSD; });
   var h = ''; if (L.length) { var p = Math.max(0, Math.min(1, sum / Math.max(1, cap))), y = 200 - 104 * p, tight = L.slice().sort(function (a, b) { return a.m.maxLoss - b.m.maxLoss; }).slice(0, 3);
@@ -2620,7 +2633,7 @@ function qBind() {
     i.blur(); save(); render(); undoToast(money(o.amt, true) + (o.ids.length === 1 ? ' guardado en ' + shortN(rowOf(o.ids[0]).a) : ' guardado en ' + o.ids.length + ' cuentas'), old);
   });
 }
-function undoToast(t, old) { toast(t, 'ok'); var n = $('#toast'), b = document.createElement('button'); b.type = 'button'; b.className = 'un'; b.textContent = 'Deshacer'; b.addEventListener('click', function () { S.days = JSON.parse(old); save(); render(); toast('Deshecho'); }); n.appendChild(b); clearTimeout(toast.t); toast.t = setTimeout(function () { n.hidden = true; }, 7000); }
+function undoToast(t, old) {  toast(t, 'ok'); var n = $('#toast'), b = document.createElement('button'); b.type = 'button'; b.className = 'un'; b.textContent = 'Deshacer'; b.addEventListener('click', function () { S.days = JSON.parse(old); save(); render(); toast('Deshecho'); }); n.appendChild(b); clearTimeout(toast.t); toast.t = setTimeout(function () { n.hidden = true; }, 7000); }
 function vResumen() {
   var T = accountsTotals(), k = UI.proR || 'mes', o = proSeries(T.dm, k), v = o[o.length - 1].v, now = new Date(), ks = o.filter(function (q) { return !q.s && (q.p || q.t); }), w = ks.filter(function (q) { return q.p > 0; }).length, ops = ks.reduce(function (s, q) { return s + (q.t || 0); }, 0), M = mkt(), from = k === 'todo' ? '0' : proFrom(k);
   var lab = { sem: 'Esta semana', mes: now.toLocaleDateString('es-ES', { month: 'long' }), '3m': 'Últimos 3 meses', anio: String(now.getFullYear()), todo: 'Desde el principio' }[k], wl = winLoss(from, TODAY), paid = finSum(S.payouts, from), act = CTX.act.slice().sort(function (a, b) { return (a.a.order || 0) - (b.a.order || 0); });
@@ -2635,10 +2648,10 @@ function vResumen() {
   h += '<aside class="ps"><section class="pat"><div class="pt"><h2>Atención</h2><a href="#riesgo">Riesgo</a></div>' + (gk.length ? gk.slice(0, 4).map(function (t) { var q = G[t]; return '<a class="pi ' + q.x.kind + '" href="#riesgo"><i></i><span><b>' + esc(q.n.join(', ') || 'Aviso') + '</b><small>' + esc(t.charAt(0).toUpperCase() + t.slice(1)) + '</small></span></a>'; }).join('') : '<p class="pq">Todas tus cuentas están dentro de sus reglas.</p>') +
     (ready.length ? '<a class="pi ok" href="#retiros"><i></i><span><b>Puedes retirar ' + money(ready.reduce(function (s, r) { return s + r.m.share; }, 0)) + '</b><small>En ' + ready.length + (ready.length === 1 ? ' cuenta' : ' cuentas') + '</small></span></a>' : '') +
 '</section>';
-  var y = now.getFullYear(), mo = now.getMonth(), nd = new Date(y, mo + 1, 0).getDate(), off = (new Date(y, mo, 1).getDay() + 6) % 7, cells = '', mx = 1, i; for (i = 1; i <= nd; i++) { var z = T.dm[y + '-' + pad(mo + 1) + '-' + pad(i)]; if (z) mx = Math.max(mx, Math.abs(z.pnl)); }
+  var y = now.getFullYear(), mo = now.getMonth(), nd = new Date(y, mo + 1, 0).getDate(), off = (new Date(y, mo, 1).getDay() + 6) % 7, cells = '', mx = 1, i; var mt = 0; for (i = 1; i <= nd; i++) { var z = T.dm[y + '-' + pad(mo + 1) + '-' + pad(i)]; if (z) { mt += z.pnl; mx = Math.max(mx, Math.abs(z.pnl)); } }
   for (i = 0; i < off; i++) cells += '<span></span>';
-  for (i = 1; i <= nd; i++) { var dk = y + '-' + pad(mo + 1) + '-' + pad(i), x = T.dm[dk], on = x && (x.pnl || x.trades), al = on ? (.16 + .5 * Math.abs(x.pnl) / mx).toFixed(2) : 0; cells += on ? '<button type="button" data-act="calday" data-w="g" data-v="' + dk + '" class="' + (dk === TODAY ? 'td' : '') + '" style="background:rgba(' + (x.pnl < 0 ? '239,106,120,' : '65,201,143,') + al + ')" aria-label="' + fDL(dk) + ', ' + money(x.pnl, true) + '">' + i + '</button>' : '<span class="' + (dk === TODAY ? 'td' : dk > TODAY ? 'fu' : '') + '">' + i + '</span>'; }
-  h += '<section class="pcal"><div class="pt"><h2>' + now.toLocaleDateString('es-ES', { month: 'long' }) + '</h2><a href="#calendario">Calendario</a></div><div class="pw">' + ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(function (d) { return '<em>' + d + '</em>'; }).join('') + cells + '</div></section></aside></div></section>';
+  for (i = 1; i <= nd; i++) { var dk = y + '-' + pad(mo + 1) + '-' + pad(i), x = T.dm[dk], on = x && (x.pnl || x.trades), al = on ? (.16 + .5 * Math.abs(x.pnl) / mx).toFixed(2) : 0; cells += on ? '<button type="button" data-act="calday" data-w="h" data-v="' + dk + '" class="' + (dk === TODAY ? 'td' : '') + '" style="background:rgba(' + (x.pnl < 0 ? '239,106,120,' : '65,201,143,') + al + ')" aria-label="' + fDL(dk) + ', ' + money(x.pnl, true) + '">' + i + '<b>' + (x.pnl ? sk(x.pnl) : '0') + '</b></button>' : '<span class="' + (dk === TODAY ? 'td' : dk > TODAY ? 'fu' : '') + '">' + i + '</span>'; }
+  h += '<section class="pcal"><div class="pt"><h2><a href="#calendario" aria-label="Abrir el calendario">' + now.toLocaleDateString('es-ES', { month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); }) + ico('back') + '</a></h2><span class="pmt num ' + sgn(mt) + '" aria-label="Resultado del mes">' + money(mt, true) + '</span></div><div class="pw">' + ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(function (d) { return '<em>' + d + '</em>'; }).join('') + cells + '</div></section></aside></div></section>';
   return h;
 }
 
@@ -3348,13 +3361,17 @@ function vCalendario() {
   return h;
 }
 function openCalDay(who, date) {
-  var ids = null, dm;
-  if (who === 'a') { var ac = UI.acc; ids = {}; ids[ac] = 1; dm = calDm(ids, 'all'); } else dm = calDm(null, UI.cal.f);
-  var v = dm[date]; if (!v) return;
-  var rows = v.items.map(function (it) { var d = it.d; return '<tr><td><b>' + esc(it.a.name) + '</b><small style="display:block;color:var(--ink2)">' + esc(it.a.firm || 'Sin empresa') + ' · ' + (it.fund ? 'Fondeada' : 'Challenge') + '</small></td><td class="r num">' + (d.trades || 0) + '</td><td class="r num ' + sgn(d.pnl) + '"><b>' + money(d.pnl, true) + '</b></td><td class="mute">' + esc(d.note || '') + '</td>' + '<td class="r" style="white-space:nowrap"><button class="link" data-act="editDay" data-v="' + esc(d.id) + '">Editar</button> &nbsp; <button class="link" data-act="calDel" data-v="' + esc(d.id) + '">Quitar</button></td></tr>'; }).join('');
-  var pay = who === 'a' ? S.payouts.filter(function (p) { return p.acc === UI.acc && p.date === date; }) : [];
-  openModal('<h2 style="text-transform:capitalize">' + fDL(date) + '</h2><p class="sub">Resultado del día: <b class="' + sgn(v.pnl) + '">' + money(v.pnl, true) + '</b> · ' + v.trades + ' operaciones' + (who === 'g' ? ' · ' + v.n + (v.n === 1 ? ' cuenta' : ' cuentas') : '') + '</p><div class="tw"><table><thead><tr><th>Cuenta</th><th class="r">Op.</th><th class="r">Resultado</th><th>Nota</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (pay.length ? '<p class="note">Retiro ese día: ' + money(pay.reduce(function (s, p) { return s + p.amount; }, 0)) + '</p>' : '') + '<div class="foot"><button type="button" class="btn ghost" data-act="closeModal">Cerrar</button></div>');
+  var ids = null, dm; if (who === 'a') { ids = {}; ids[UI.acc] = 1; dm = calDm(ids, 'all'); } else dm = calDm(null, who === 'h' ? 'all' : UI.cal.f);
+  var v = dm[date]; if (!v) return; var ks = Object.keys(dm).filter(function (k) { return k <= TODAY && (dm[k].pnl || dm[k].trades); }).sort(), at = ks.indexOf(date), it = v.items.slice().sort(function (a, b) { return b.d.pnl - a.d.pnl; });
+  var mx = Math.max.apply(null, it.map(function (x) { return Math.abs(x.d.pnl); }).concat([1])), g = it.filter(function (x) { return x.d.pnl > 0; }).length, l = it.filter(function (x) { return x.d.pnl < 0; }).length, two = g && l, ops = v.trades + (v.trades === 1 ? ' operación' : ' operaciones');
+  var pay = S.payouts.filter(function (p) { return p.date === date && (who !== 'a' || p.acc === UI.acc); }).reduce(function (s, p) { return s + p.amount; }, 0), D = pd(date), nm = D.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }), nav = function (k, t, c) { return '<button type="button" class="cn-b' + c + '" data-act="calday" data-w="' + who + '" data-v="' + (k || '') + '" aria-label="' + t + '"' + (k ? '' : ' disabled') + '>' + ico('back') + '</button>'; };
+  openModal('<div class="rh"><h2>' + nm.charAt(0).toUpperCase() + nm.slice(1) + '</h2><button type="button" class="icon-btn" data-act="closeModal" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+    '<div class="cd-h">' + nav(ks[at - 1], 'Día operado anterior', '') + '<div><b class="num ' + sgn(v.pnl) + '">' + money(v.pnl, true) + '</b><span>' + ops + (who === 'a' ? '' : ' en ' + v.n + (v.n === 1 ? ' cuenta' : ' cuentas')) + '</span></div>' + nav(ks[at + 1], 'Día operado siguiente', ' nx') + '</div>' +
+    (it.length > 1 ? '<div class="cd-s"><span><b class="num">' + g + '</b> en verde</span><span><b class="num">' + l + '</b> en rojo</span><span><b class="num">' + money(v.pnl / it.length, true) + '</b> de media</span></div>' : '') +
+    '<div class="cd-l' + (two ? '' : ' up') + '">' + it.map(function (x) { var d = x.d; return '<button type="button" class="dr" data-act="editDay" data-ret="' + who + '|' + date + '" data-v="' + esc(d.id) + '" aria-label="Editar ' + esc(x.a.name) + ', ' + money(d.pnl, true) + '"><span class="dm"><b>' + esc(shortN(x.a)) + '</b><small>' + esc(d.note || (x.fund ? 'Fondeada' : 'Challenge') + (d.trades ? ', ' + d.trades + (d.trades === 1 ? ' operación' : ' operaciones') : '')) + '</small></span><span class="db" aria-hidden="true"><i class="' + (d.pnl < 0 ? 'n' : '') + '" style="width:' + (Math.abs(d.pnl) / mx * (two ? 50 : 100)).toFixed(1) + '%"></i></span><span class="dv num ' + sgn(d.pnl) + '">' + (d.pnl ? money(d.pnl, true) : '—') + '</span></button>'; }).join('') + '</div>' +
+    (pay ? '<p class="cd-p">Retiraste <b class="num">' + money(pay) + '</b> este día</p>' : '') + '<p class="cd-t">Toca una cuenta para editar o quitar su resultado</p>');
 }
+function cdBack() { var c = UI._cd; UI._cd = null; if (c) openCalDay(c[0], c[1]); }
 var VIEWS = { resumen: vResumen, estadisticas: vStats, calendario: vCalendario, cuentas: vCuentas, cuenta: vCuenta, empresas: vEmpresas, retiros: vRetiros, costes: vCostes, beneficio: vBeneficio, rentabilidad: vRentabilidad, curva: vCurva, actividad: vActividad, noticias: vNoticias, riesgo: vRiesgo, datos: vDatos, archivadas: vArchivadas };
 
 /* ---------- estructura: menú, resumen lateral ---------- */
@@ -3723,7 +3740,7 @@ function dayHint() {
   var i = $('#d-pnl'), p = readPnl(), t = $('#d-tot'), n = $$('#day-accs input:checked').length; if (!i) return; i.style.width = Math.max(1, i.value.length) + 'ch'; dst('');
   if (t) t.textContent = !$('#day-accs') ? '' : !n ? 'Elige abajo en qué cuentas' : n === 1 ? 'En 1 cuenta' : isFinite(p) && p ? money(p * n, true) + ' en total, ' + n + ' cuentas' : 'En cada una de las ' + n + ' cuentas';
 }
-function dayChecks() { return activeAccs().map(function (a) { return '<label class="rc"><input type="checkbox" value="' + esc(a.id) + '"' + (daySel.indexOf(a.id) >= 0 ? ' checked' : '') + '><span><b>' + esc(a.name.replace(/\s*Funded$/, '').replace(/^Lucid (?=Flex)/, '').replace(/\s+/g, ' ')) + '</b><small>' + esc(a.firm || 'Sin empresa') + (a.kind === 'funded' ? ' · Fondeada' : ' · Challenge') + '</small></span></label>'; }).join(''); }
+function dayChecks() { return activeAccs().map(function (a) { return '<label class="rc"><input type="checkbox" value="' + esc(a.id) + '"' + (daySel.indexOf(a.id) >= 0 ? ' checked' : '') + '><span><b>' + esc(a.name.replace(/\s*Funded$/, '').replace(/^(Lucid|Tradeify) (?=Flex|Select)/, '').replace(/\s+/g, ' ')) + '</b><small>' + esc(a.firm || 'Sin empresa') + (a.kind === 'funded' ? ' · Fondeada' : ' · Challenge') + '</small></span></label>'; }).join(''); }
 function readDaySel() { daySel = $$('#day-accs input:checked').map(function (x) { return x.value; }); return daySel; }
 function dst(t, err) { var s = $('#d-st'); if (s) { s.textContent = t; s.className = 'status' + (err ? ' err' : ''); } }
 function saveDay() {
@@ -3741,12 +3758,12 @@ function saveDay() {
 function openEditDay(id) {
   if (guardDemo()) return; var d = S.days.filter(function (x) { return x.id === id; })[0]; if (!d) return;
   var a = S.accounts.filter(function (x) { return x.id === d.acc; })[0], neg = d.pnl < 0;
-  openModal('<h2>Editar día</h2><p class="sub">' + esc(a ? a.name : 'Cuenta') + ' · ' + fDL(d.date) + '</p><form id="ed-form" novalidate><div class="fgrid">' + resultField(Math.abs(d.pnl), neg, false) + '<div class="rgp wide">' + stepperField(d.trades || 0) + '<label class="rr"><span>Nota</span><input type="text" id="d-note" maxlength="160" placeholder="Opcional" value="' + esc(d.note || '') + '"></label></div></div><p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="closeModal">Cancelar</button><button type="submit" class="btn">Guardar cambios</button></div><button type="button" class="tx del" data-act="dayDel" data-v="' + esc(d.id) + '">Quitar este día</button></form>');
+  openModal('<h2>Editar día</h2><p class="sub">' + esc(a ? a.name : 'Cuenta') + ' · ' + fDL(d.date) + '</p><form id="ed-form" novalidate><div class="fgrid">' + resultField(Math.abs(d.pnl), neg, false) + '<div class="rgp wide">' + stepperField(d.trades || 0) + '<label class="rr"><span>Nota</span><input type="text" id="d-note" maxlength="160" placeholder="Opcional" value="' + esc(d.note || '') + '"></label></div></div><p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="edBack">' + (UI._cd ? 'Volver' : 'Cancelar') + '</button><button type="submit" class="btn">Guardar cambios</button></div><button type="button" class="tx del" data-act="dayDel" data-v="' + esc(d.id) + '">Quitar este día</button></form>');
   $('#d-pnl').addEventListener('input', dayHint);
   $('#ed-form').addEventListener('submit', function (e) {
     e.preventDefault(); var p = readPnl(); if (!isFinite(p)) return dst('Indica el resultado del día (puede ser negativo).', true);
     d.pnl = p; d.trades = Math.max(0, parseInt($('#d-trades').value, 10) || 0); d.note = $('#d-note').value.trim();
-    save(); closeModal(); render(); toast('Día actualizado: ' + money(p, true));
+    save(); closeModal(); render(); toast('Día actualizado: ' + money(p, true)); cdBack();
   });
 }
 function markActivity() {
@@ -4028,7 +4045,8 @@ var ACT = {
   calyear: function (t) { var b = monthBase(UI.cal.g); UI.cal.g = monthKey(new Date(b.getFullYear() + (+t.dataset.v), b.getMonth(), 1)); render(); },
   calfilter: function (t) { UI.cal.f = t.dataset.v; render(); },
   accView: function (t) { var f = t.dataset.v; if (f === S.settings.accView) return; vt('soft', function () { S.settings.accView = f; save(); render(); }, vtRows, vtRows); },
-  editDay: function (t) { openEditDay(t.dataset.v); },
+  editDay: function (t) { UI._cd = t.dataset.ret ? t.dataset.ret.split('|') : null; openEditDay(t.dataset.v); },
+  edBack: function () { closeModal(); cdBack(); },
   nbSel: function (t) { NB.cur = t.dataset.v; render(); },
   nbNew: function () { var n = { id: 'n' + Date.now(), title: '', html: '', date: ymd(new Date()) }; NB.list.unshift(n); NB.cur = n.id; nbSave(); render(); var t = $('#nb-t'); if (t) t.focus(); },
   nbDel: function (t) { if (NB.list.length < 2) { NB.list[0].title = ''; NB.list[0].html = ''; } else NB.list = NB.list.filter(function (n) { return n.id !== t.dataset.v; }); NB.cur = null; nbSave(); render(); toast('Página borrada'); },
@@ -4039,7 +4057,7 @@ var ACT = {
   openAccount: function (t) { UI.cal.a = ''; if (route() !== 'cuenta') { UI._backR = route(); UI._backY = window.scrollY; } UI.acc = t.dataset.v; if (route() === 'cuenta') { render(); window.scrollTo(0, 0); } else { UI._src = t; location.hash = '#cuenta'; } },
   breachAcc: function (t) { var a = S.accounts.filter(function (x) { return x.id === t.dataset.v; })[0]; if (!a || S.demo) return guardDemo(); if (a.breachedOn) { delete a.breachedOn; save(); render(); toast('Violación quitada'); return; } a.breachedOn = TODAY; save(); render(); toast('Cuenta marcada como violada'); },
   dlAll: function (t) { var y = window.scrollY; UI.dlAll = UI.dlAll === t.dataset.v ? null : t.dataset.v; render(); window.scrollTo(0, y); },
-  dayDel: function (t) { if (guardDemo()) return; var old = JSON.stringify(S.days), id = t.dataset.v; S.days = S.days.filter(function (d) { return d.id !== id; }); save(); closeModal(); render(); undoToast('Día quitado', old); },
+  dayDel: function (t) { if (guardDemo()) return; var old = JSON.stringify(S.days), id = t.dataset.v; S.days = S.days.filter(function (d) { return d.id !== id; }); save(); closeModal(); render(); cdBack(); undoToast('Día quitado', old); },
   tickAct: function (t) { if (guardDemo()) return; var old = JSON.stringify(S.days), ids = t.dataset.v.split(','); t.classList.add('on'); ids.forEach(function (id) { var did = id + '_' + TODAY, ex = S.days.filter(function (d) { return d.id === did; })[0]; if (ex) ex.trades = Math.max(1, ex.trades || 0); else S.days.push({ id: did, acc: id, date: TODAY, pnl: 0, trades: 1, note: '' }); }); save(); setTimeout(function () { render(); undoToast('Actividad de hoy guardada en ' + ids.length + (ids.length === 1 ? ' cuenta' : ' cuentas'), old); }, 420); },
   proR: function (t) { UI.proR = t.dataset.v; render(); },
   finP: function (t) { UI.finP = t.dataset.v; render(); },
@@ -4112,7 +4130,7 @@ var scrT = 0;
 window.addEventListener('scroll', function () {
   if (!window.matchMedia('(max-width:700px)').matches) return;
   if (window.scrollY < 8) { document.body.classList.remove('scrolling'); clearTimeout(scrT); return; }
-  document.body.classList.add('scrolling'); clearTimeout(scrT); scrT = setTimeout(function () { document.body.classList.remove('scrolling'); }, 260);
+  if (PRO) return; document.body.classList.add('scrolling'); clearTimeout(scrT); scrT = setTimeout(function () { document.body.classList.remove('scrolling'); }, 260);
 }, { passive: true });
 window.addEventListener('hashchange', function () { document.body.classList.remove('scrolling'); });
 window.addEventListener('hashchange', function () {
