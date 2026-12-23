@@ -1857,6 +1857,7 @@ function analyze(a, ds) {
     if (a.dailyPct > 0 && d.pnl <= -dayLimit + 1e-9) dailyHits++;
     var f = floorAt(peak); if (!breach && f !== null && b <= f) breach = { date: d.date };
   });
+  if (!breach && a.breachedOn) breach = { date: a.breachedOn, manual: true };
   var bal = size + total - wd, floor = floorAt(peak);
   var todayPnl = ds.filter(function (d) { return d.date === TODAY; }).reduce(function (s, d) { return s + d.pnl; }, 0);
   var dailyLeft = a.dailyPct > 0 ? dayLimit + todayPnl : null, dailyHit = dailyLeft !== null && dailyLeft <= 1e-9;
@@ -1911,7 +1912,7 @@ function rowOf(id) { return CTX.rows.filter(function (r) { return r.a.id === id;
 function alertsFor(a, m) {
   var n = a.name, o = [];
   function add(sev, text, kind) { o.push({ sev: sev, text: text, acc: a.id, kind: kind || '' }); }
-  if (m.breach) { add(0, n + ': drawdown superado el ' + fD(m.breach.date) + '. Revisa con tu empresa si puedes reiniciar la cuenta.', 'bad'); return o; }
+  if (m.breach) { add(0, n + (m.breach.manual ? ': marcada como violada el ' : ': drawdown superado el ') + fD(m.breach.date) + '. Revisa con tu empresa si puedes reiniciar la cuenta.', 'bad'); return o; }
   if (m.dailyHit) add(0, n + ': has llegado a la pérdida diaria de hoy. No operes más hoy; la cuenta sigue viva y mañana vuelves a tener margen.', 'bad');
   else if (m.dailyLeft !== null && m.dayLimit > 0 && m.dailyLeft / m.dayLimit <= 0.25) add(1, n + ': te queda poco de pérdida diaria hoy (' + money(m.dailyLeft) + ').', 'warn');
   if (m.ddBuffer !== null && m.ddUSD > 0) { var f = m.ddBuffer / m.ddUSD; if (f <= 0.1) add(0, n + ': colchón de drawdown casi agotado (' + money(m.ddBuffer) + ' de ' + money(m.ddUSD) + ').', 'bad'); else if (f <= 0.25) add(1, n + ': colchón de drawdown bajo (' + money(m.ddBuffer) + ' de ' + money(m.ddUSD) + ').', 'warn'); }
@@ -2121,7 +2122,7 @@ function periodLabel(m) { return { dia: 'últimos 30 días', semana: 'últimas 1
 function pageHead(h, p, acts) { return '<div class="ph"><div><h1>' + h + '</h1>' + (p ? '<p>' + p + '</p>' : '') + '</div><div class="acts">' + (acts || '') + '</div></div>'; }
 var BTN_DAY = '<button class="btn" data-act="openDay">' + ico('plus') + 'Registrar día</button>';
 function inactPill(a, m) {
-  var q = m.inact; if (!q || a.archived) return '';
+  var q = m.inact; if (!q || a.archived || m.breach) return '';
   if (q.week) return q.wkOk ? '' : '<span class="pill ' + (q.over ? 'neg' : 'warn') + '" title="Inactividad">Sin operar esta semana</span>';
   var lim = a.inactDays > 0 ? ' / ' + a.inactDays : '';
   return '<span class="pill ' + (q.over ? 'neg' : (a.inactDays > 0 && q.left <= 2 ? 'warn' : '')) + '" title="Días sin operar' + (a.inactDays > 0 ? ' (límite ' + a.inactDays + ')' : '') + '">' + q.days + lim + ' d sin operar</span>';
@@ -2443,7 +2444,7 @@ function vCuenta() {
   var rules = [rr.tgt > 0 ? 'Objetivo de beneficio ' + money(rr.tgt) : '', rr.day > 0 ? 'Pérdida diaria máxima ' + money(rr.day) + ' (no pierde la cuenta, solo cierra el día)' : '', rr.dd > 0 ? 'Drawdown ' + money(rr.dd) + ' · ' + dt + (rr.ddType === 'trailing_lock' ? ', se detiene en inicial + ' + money(rr.lock) : '') : '', rr.cons > 0 ? 'Consistencia: mejor día máximo ' + pct(rr.cons) + ' del beneficio' : '', rr.minDays > 0 ? 'Mínimo ' + rr.minDays + ' días de trading' + (a.kind === 'funded' ? ' (llevas ' + m.cActive + ' desde el último retiro)' : '') : '', rr.winDays > 0 ? 'Retiro: ' + rr.winDays + ' días ganadores de al menos ' + money(rr.winMin) + ' (llevas ' + m.winCount + ')' : '', rr.cycGoal > 0 ? 'Beneficio mínimo para retirar ' + money(rr.cycGoal) + ' (llevas ' + money(Math.max(0, m.cycTotal)) + ')' : '', rr.payMin > 0 ? 'Retiro mínimo ' + money(rr.payMin) : '', rr.inact > 0 ? 'Inactividad máxima ' + rr.inact + ' días' : '', rr.split > 0 && a.kind === 'funded' ? 'Tu reparto ' + pct(rr.split) : ''].filter(Boolean);
   var al = alertsFor(a, m), pays = S.payouts.filter(function (p) { return p.acc === a.id; });
   var h = '<div style="margin-bottom:10px"><button class="link" data-act="go" data-v="' + (a.archived ? 'archivadas' : 'cuentas') + '">‹ ' + (a.archived ? 'Archivadas' : 'Cuentas') + '</button></div>' + pageHead(esc(a.name), esc(a.firm || 'Sin empresa') + ' · ' + money(a.size) + ' · ' + (a.kind === 'funded' ? 'Fondeada' + (a.passedOn ? ' desde el ' + fD(a.passedOn) : '') : 'Challenge') + (a.archived ? ' · archivada' : ''),
-    (a.kind === 'challenge' && !a.archived ? '<button class="btn ghost" data-act="openPass" data-v="' + esc(a.id) + '">Pasar a fondeada</button>' : '') + '<button class="btn ghost" data-act="openAcc" data-v="' + esc(a.id) + '">Editar</button><button class="btn ghost" data-act="archAcc" data-v="' + esc(a.id) + '">' + (a.archived ? 'Restaurar' : 'Archivar') + '</button>' + (a.kind === 'funded' && m.status.text === 'Retiro posible' ? '<button class="btn ghost" data-act="openPayout" data-v="' + esc(a.id) + '">Registrar retiro</button>' : '') + '<button class="btn" data-act="openDay" data-v="' + esc(a.id) + '">' + ico('plus') + 'Registrar día</button>');
+    (a.kind === 'challenge' && !a.archived ? '<button class="btn ghost" data-act="openPass" data-v="' + esc(a.id) + '">Pasar a fondeada</button>' : '') + '<button class="btn ghost" data-act="openAcc" data-v="' + esc(a.id) + '">Editar</button>' + (m.breach ? (m.breach.manual ? '<button class="btn ghost" data-act="breachAcc" data-v="' + esc(a.id) + '">Quitar violación</button>' : '') : '<button class="btn ghost" data-act="breachAcc" data-v="' + esc(a.id) + '">Marcar violada</button>') + '<button class="btn ghost" data-act="archAcc" data-v="' + esc(a.id) + '">' + (a.archived ? 'Restaurar' : 'Archivar') + '</button>' + (a.kind === 'funded' && m.status.text === 'Retiro posible' ? '<button class="btn ghost" data-act="openPayout" data-v="' + esc(a.id) + '">Registrar retiro</button>' : '') + '<button class="btn" data-act="openDay" data-v="' + esc(a.id) + '">' + ico('plus') + 'Registrar día</button>');
   h += '<div class="grid k4" style="margin-bottom:16px">' + tile('cash', money(m.bal), 'Balance', 'Inicial ' + money(a.size)) + tile('trend', money(m.total, true), 'Resultado', 'Hoy ' + money(m.todayPnl, true), sgn(m.total), statusPill(m)) +
     tile('shield', m.breach ? 'Violada' : m.maxLoss === null ? 'sin límite' : money(m.maxLoss), 'Pérdida máx. hoy', m.ddBuffer === null ? 'Sin drawdown configurado' : 'Colchón de drawdown ' + money(m.ddBuffer), m.breach || m.dailyHit ? 'neg' : '') +
     (a.kind === 'challenge' ? tile('target', m.target > 0 ? money(m.missing) : '—', 'Falta para el objetivo', 'Objetivo ' + money(m.target)) : tile('cash', money(m.share), 'Retiro estimado', (m.winCount !== null ? 'Días ganadores ' + m.winCount + '/' + a.winDays + ' · ' : '') + 'Retirado ' + money(m.paid))) + '</div>';
@@ -2558,7 +2559,7 @@ function vRiesgo() {
   h += '<div class="grid k4" style="margin-bottom:16px">' + tile('shield', money(tot), 'Pérdida máxima conjunta hoy', 'Si todas tus cuentas pierden su límite a la vez' + (unl ? ' (sin contar ' + unl + ' sin límite)' : '')) +
     tile('bell', String(CTX.alerts.filter(function (a) { return a.kind === 'bad'; }).length), 'Avisos críticos', 'Reglas rotas o a punto de romperse', CTX.alerts.some(function (a) { return a.kind === 'bad'; }) ? 'neg' : '') +
     tile('clock', String(act.filter(function (r) { return r.m.dailyHit; }).length), 'Con límite diario hoy', 'No deberías operar más hoy') +
-    tile('pulse', String(act.filter(function (r) { return r.m.inact && r.a.inactDays > 0 && r.m.inact.left <= 2; }).length), 'Cerca de inactividad', 'Menos de 3 días para el límite') + '</div>';
+    tile('pulse', String(act.filter(function (r) { return r.m.inact && !r.m.breach && r.a.inactDays > 0 && r.m.inact.left <= 2; }).length), 'Cerca de inactividad', 'Menos de 3 días para el límite') + '</div>';
   h += '<div class="grid r21"><div class="card"><div class="chead"><div><h2>Avisos</h2><p class="sub">Ordenados por gravedad</p></div></div>' + alertList(CTX.alerts) + '</div>' +
     '<div class="card"><div class="chead"><div><h2>Margen de hoy por cuenta</h2></div></div>' + (act.length ? '<div class="tw"><table><thead><tr><th>Cuenta</th><th class="r">Diaria</th><th class="r">Drawdown</th><th class="r">Máx.</th></tr></thead><tbody>' + act.slice().sort(function (a, b) { return (a.m.maxLoss === null ? 1e12 : a.m.maxLoss) - (b.m.maxLoss === null ? 1e12 : b.m.maxLoss); }).map(function (r) { var m = r.m; return '<tr class="click" data-act="openAccount" data-v="' + esc(r.a.id) + '"><td class="nm"><b>' + esc(r.a.name) + '</b></td><td class="r num">' + (m.dailyLeft === null ? '—' : money(Math.max(0, m.dailyLeft))) + '</td><td class="r num">' + (m.ddBuffer === null ? '—' : money(Math.max(0, m.ddBuffer))) + '</td><td class="r num ' + (m.breach || m.dailyHit ? 'neg' : '') + '"><b>' + (m.breach ? 'Violada' : m.maxLoss === null ? '—' : money(m.maxLoss)) + '</b></td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">Sin cuentas activas.</div>') + '</div></div>';
   return h;
@@ -3203,7 +3204,7 @@ function vCurva() {
 
 function vActividad() {
   var DN = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], fd = function (d) { return DN[d.getDay()] + ' ' + d.getDate() + ' ' + MES3[d.getMonth()]; };
-  var t0 = pd(TODAY), dow = (t0.getDay() + 6) % 7, rows = CTX.act.filter(function (r) { return r.m.inact; }).map(function (r) {
+  var t0 = pd(TODAY), dow = (t0.getDay() + 6) % 7, rows = CTX.act.filter(function (r) { return r.m.inact && !r.m.breach; }).map(function (r) {
     var q = r.m.inact, a = r.a, st = 'ok', frac = 0, chip = '', foot = '', em = '';
     if (q.week) {
       if (q.wkOk) { em = 'Cumplida · próxima: ' + fd(addD(t0, 11 - dow)); chip = '<span class="pill pos">Cumplida</span>'; }
@@ -3224,9 +3225,11 @@ function vActividad() {
   var h = pageHead('Actividad', 'Días sin operar y qué cuentas necesitan un trade', '') + demoBanner();
   h += '<div class="grid k4" style="margin-bottom:16px">' + tile('pulse', String(rows.length), 'Cuentas activas', 'Con control de inactividad') + tile('bell', String(pend), 'Pendientes', pend ? 'Necesitan actividad pronto' : 'Todo al día', pend ? 'neg' : 'pos') + tile('clock', urg ? (urg.left < 0 ? 'Superado' : urg.left + (urg.left === 1 ? ' día' : ' días')) : '—', 'Más urgente', urg ? esc(urg.r.a.name) : 'Sin límites') + tile('cal', streak + (streak === 1 ? ' día' : ' días'), 'Sin operar', 'Días hábiles desde ' + (lastAny ? fd(pd(lastAny)) : '—')) + '</div>';
   h += '<div class="ac-g">' + rows.map(function (x) { var a = x.r.a; return '<div class="ac-r" data-s="' + x.st + '"><div class="ac-t"><b>' + esc(a.name) + '</b>' + x.chip + '</div>' + (a.inactDays > 0 || x.r.m.inact.week ? '<div class="ac-b"><i style="width:' + Math.max(3, Math.round(x.frac * 100)) + '%"></i></div>' : '<div style="height:10px"></div>') + '<div class="ac-f"><span>' + x.foot + '</span><em>' + x.em + '</em></div>' + (x.st !== 'ok' ? '<button type="button" class="btn sm" data-act="actMark" data-v="' + esc(a.id) + '">' + ico('pulse') + 'Marcar actividad hoy</button>' : '') + '</div>'; }).join('') + '</div>';
+  var dead = CTX.act.filter(function (r) { return r.m.breach; });
+  if (dead.length) h += '<div class="card" style="margin-bottom:16px"><div class="chead"><div><h2>Violadas</h2><p class="sub">Ya no cuentan para la inactividad</p></div></div>' + dead.map(function (r) { return '<div class="ac-t" style="padding:6px 0"><b>' + esc(r.a.name) + '</b><span class="pill neg">Violada · ' + fD(r.m.breach.date) + '</span></div><div style="margin:2px 0 10px"><button type="button" class="btn sm ghost" data-act="archAcc" data-v="' + esc(r.a.id) + '">Archivar</button></div>'; }).join('') + '</div>';
   var N = window.matchMedia('(max-width:700px)').matches ? 14 : 28, gc = ' style="grid-template-columns:' + (N === 14 ? 100 : 150) + 'px repeat(' + N + ',1fr)"', days = []; for (var i = N - 1; i >= 0; i--) days.push(addD(t0, -i));
   var hm = '<div class="ac-hg"' + gc + '><span></span>' + days.map(function (d) { return '<span class="h">' + (d.getDay() === 1 || d.getDate() === 1 ? d.getDate() : '') + '</span>'; }).join('') + '</div><div class="ac-hg"' + gc.replace('style="', 'style="margin-top:2px;') + '>';
-  CTX.act.forEach(function (r) {
+  CTX.act.filter(function (r) { return !r.m.breach; }).forEach(function (r) {
     var by = {}; S.days.forEach(function (d) { if (d.acc === r.a.id) by[d.date] = d; });
     hm += '<span class="n" title="' + esc(r.a.name) + '">' + esc(r.a.name.replace(/\s+/g, ' ').replace(/ Funded$/, '').replace('Lucid Flex ', 'Flex ').replace('Tradeify Select Flex', 'Tradeify Flex')) + '</span>' + days.map(function (d) { var k = ymd(d), x = by[k], on = x && (x.trades > 0 || x.pnl !== 0), wk = d.getDay() === 0 || d.getDay() === 6, cl = on ? (x.pnl !== 0 ? 'g' : 'b') : (wk ? 'w' : ''); return '<span class="d ' + cl + (k === TODAY ? ' t' : '') + '" title="' + esc(r.a.name) + ' · ' + fd(d) + (on ? (x.pnl !== 0 ? ' · operado' : ' · actividad mínima') : '') + '"></span>'; }).join('');
   });
@@ -3239,7 +3242,7 @@ function openDay(pre) {
   if (!list.length) { openModal('<h2>Primero crea una cuenta</h2><p class="sub">Necesitas al menos una cuenta para registrar días.</p><div class="foot"><button class="btn ghost" data-act="closeModal">Cerrar</button><button class="btn" data-act="openAcc" data-v="new">Nueva cuenta</button></div>'); return; }
   daySel = pre && list.some(function (a) { return a.id === pre; }) ? [pre] : (list.length === 1 ? [list[0].id] : daySel.filter(function (id) { return list.some(function (a) { return a.id === id; }); }));
   openModal('<h2>Registrar día</h2><p class="sub">Marca una o varias cuentas: se guarda el mismo resultado en todas. Si ya había un día en esa fecha, se reemplaza.</p><form id="day-form" novalidate><div class="fgrid"><div class="wide"><div class="chead" style="margin-bottom:8px"><span style="font-weight:700;font-size:12px;color:var(--ink2)">Cuentas</span><span class="chips"><button type="button" class="chip" data-act="daysAll">Todas</button><button type="button" class="chip" data-act="daysNone">Ninguna</button></span></div><div class="checks" id="day-accs">' + dayChecks() + '</div></div>' +
-    dateField() + resultField(null, false, true) + stepperField(0) + '<label class="f wide"><span>Nota (opcional)</span><input type="text" id="d-note" maxlength="160" placeholder="Qué hiciste bien y qué cambiarías"></label></div>' +
+    dateField() + resultField(null, false, true) + stepperField(0) + '<label class="f wide"><span>Nota (opcional)</span><input type="text" id="d-note" maxlength="160" placeholder="Qué hiciste bien y qué cambiarías"></label><div class="wide checks"><label><input type="checkbox" id="d-breach"> La cuenta se violó este día (cuenta perdida)</label></div></div>' +
     '<p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="pulse" title="Reinicia la inactividad sin guardar resultado">Solo marcar actividad</button><button type="button" class="btn ghost" data-act="closeModal">Cancelar</button><button type="submit" class="btn">Guardar día</button></div></form>');
   $('#day-form').addEventListener('submit', function (e) { e.preventDefault(); saveDay(); });
   $('#d-pnl').addEventListener('input', dayHint); $('#d-date').addEventListener('change', dateSync); $('#d-date').addEventListener('input', dateSync); dateSync();
@@ -3261,7 +3264,9 @@ function saveDay() {
   if (!isFinite(pnl)) return dst('Indica el resultado del día (puede ser negativo).', true);
   var note = $('#d-note').value.trim(), repl = 0;
   ids.forEach(function (id) { var did = id + '_' + date, ex = S.days.filter(function (d) { return d.id === did; })[0], nd = { id: did, acc: id, date: date, pnl: pnl, trades: Math.max(0, trades), note: note }; if (ex) { repl++; S.days[S.days.indexOf(ex)] = nd; } else S.days.push(nd); });
+  var bc = $('#d-breach'), nb = 0; if (bc && bc.checked) ids.forEach(function (id) { var ac = S.accounts.filter(function (x) { return x.id === id; })[0]; if (ac) { ac.breachedOn = date; nb++; } });
   save(); closeModal(); render();
+  if (nb) { toast(nb === 1 ? 'Día guardado · cuenta marcada como violada' : 'Día guardado · ' + nb + ' cuentas marcadas como violadas'); return; }
   toast(ids.length === 1 ? 'Día guardado: ' + money(pnl, true) : 'Día guardado en ' + ids.length + ' cuentas: ' + money(pnl, true) + ' en cada una' + (repl ? ' · ' + repl + ' reemplazados' : ''));
 }
 function openEditDay(id) {
@@ -3507,6 +3512,7 @@ var ACT = {
   setAccent: function (t) { S.settings.accent = t.dataset.v === 'auto' ? '' : t.dataset.v; save(); applyAccent(); },
   qsel: function (t) { UI.sel = t.dataset.v; render(); },
   openAccount: function (t) { UI.cal.a = ''; UI._backR = route(); UI._backY = window.scrollY; UI.acc = t.dataset.v; location.hash = '#cuenta'; render(); window.scrollTo(0, 0); },
+  breachAcc: function (t) { var a = S.accounts.filter(function (x) { return x.id === t.dataset.v; })[0]; if (!a || S.demo) return guardDemo(); if (a.breachedOn) { delete a.breachedOn; save(); render(); toast('Violación quitada'); return; } a.breachedOn = TODAY; save(); render(); toast('Cuenta marcada como violada'); },
   archAcc: function (t) { var a = S.accounts.filter(function (x) { return x.id === t.dataset.v; })[0]; if (!a || S.demo) return guardDemo(); a.archived = !a.archived; save(); render(); toast(a.archived ? 'Cuenta archivada' : 'Cuenta restaurada'); },
   delAcc: function (t) { if (S.demo) return guardDemo(); t.dataset.l0 = 'Eliminar'; twoStep('acc' + t.dataset.v, t, 'Pulsa otra vez para confirmar', function () { var id = t.dataset.v; S.days = S.days.filter(function (d) { return d.acc !== id; }); var gone = S.accounts.filter(function (x) { return x.id === id; })[0]; S.payouts.forEach(function (p) { if (p.acc === id && gone) { p.acc = ''; p.accName = gone.name; p.firm = gone.firm || ''; } }); S.accounts = S.accounts.filter(function (x) { return x.id !== id; }); save(); UI.acc = null; location.hash = '#cuentas'; render(); toast('Cuenta eliminada'); }); },
   delDay: function (t) { if (S.demo) return guardDemo(); S.days = S.days.filter(function (d) { return d.id !== t.dataset.v; }); save(); render(); toast('Día quitado'); },
