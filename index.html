@@ -1569,6 +1569,7 @@ body.rm-c .rm-ask i{width:22px;height:22px}
 .cap-b{display:flex;gap:4px;margin:12px 0}.cap-b i{height:10px;border-radius:5px;background:#2f7fe0;min-width:0}.cap-b i.c,.cap-l i.c{background:#f2994a}
 .cap-l{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}.cap-l button{background:none;border:0;padding:4px 0;min-height:32px;color:var(--ink2);font:500 13px var(--font);cursor:pointer}.cap-l b{color:var(--ink)}.cap-l i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f7fe0;margin-right:7px}
 .ah.dead .ah-art{filter:grayscale(1) brightness(.7)}.ah.dead .ah-b>b{opacity:.55;text-decoration:line-through;text-decoration-thickness:2px}
+.rmwl{margin-top:14px}.rmwl p{display:flex;justify-content:space-between;gap:12px;margin:8px 0 0;font-size:13px;color:inherit}.rmwl b{font-weight:700}body[data-nt] .rmwl{color:#e6eef7}.rm-in .rmwl .fb i{transform-origin:left;animation:chX .9s cubic-bezier(.2,.9,.25,1) .9s both}
 .rm-dead{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:10px 14px;margin-bottom:8px;border-radius:20px;border:1px solid rgba(224,82,106,.45);background:rgba(224,82,106,.14);color:var(--ink);font-family:var(--font);font-size:14px;cursor:pointer}.rm-dead span{font-weight:700;color:var(--link)}
 .ch-in .chart .bar-rect{transform-box:fill-box;transform-origin:bottom;animation:chBar .6s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(.12s + var(--b,0)*28ms)}.ch-in .chart .bar-rect.dn{transform-origin:top}
 @keyframes chBar{from{transform:scaleY(0)}to{transform:none}}
@@ -2184,11 +2185,13 @@ function inactPill(a, m) {
   return '<span class="pill ' + (q.over ? 'neg' : (a.inactDays > 0 && q.left <= 2 ? 'warn' : '')) + '" title="Días sin operar' + (a.inactDays > 0 ? ' (límite ' + a.inactDays + ')' : '') + '">' + q.days + lim + ' d sin operar</span>';
 }
 function statusPill(m) { return '<span class="pill ' + m.status.cls + '">' + esc(m.status.text) + '</span>'; }
+/* ganado y perdido por separado: una pérdida nunca borra lo ganado */
+function winLoss(from, to, ids) { var o = { w: 0, l: 0 }; S.days.forEach(function (d) { if ((!ids || ids[d.acc]) && d.date >= from && d.date <= to) { if (d.pnl > 0) o.w += d.pnl; else o.l -= d.pnl; } }); return o; }
 function accountsTotals() {
   var act = CTX.act, ids = {}; CTX.rows.forEach(function (r) { ids[r.a.id] = 1; });
   var dm = dateMap(ids), now = new Date(), ms = ymd(new Date(now.getFullYear(), now.getMonth(), 1)), ys = now.getFullYear() + '-01-01';
   var live = act.filter(function (r) { return !r.m.breach; }), sz = function (k) { return live.filter(function (r) { return r.a.kind === k; }).reduce(function (s, r) { return s + (+r.a.size || 0); }, 0); };
-  return { dm: dm, bal: sz('funded') + sz('challenge'), balF: sz('funded'), balC: sz('challenge'), nF: live.filter(function (r) { return r.a.kind === 'funded'; }).length, nC: live.filter(function (r) { return r.a.kind !== 'funded'; }).length, today: sumRange(dm, TODAY, TODAY), month: sumRange(dm, ms, TODAY), year: sumRange(dm, ys, TODAY), ms: ms, ys: ys };
+  return { wl: winLoss(ms, TODAY, ids), dm: dm, bal: sz('funded') + sz('challenge'), balF: sz('funded'), balC: sz('challenge'), nF: live.filter(function (r) { return r.a.kind === 'funded'; }).length, nC: live.filter(function (r) { return r.a.kind !== 'funded'; }).length, today: sumRange(dm, TODAY, TODAY), month: sumRange(dm, ms, TODAY), year: sumRange(dm, ys, TODAY), ms: ms, ys: ys };
 }
 function totalCost() { return S.accounts.reduce(function (s, a) { return s + (+a.cost || 0); }, 0) + S.expenses.reduce(function (s, e) { return s + e.amount; }, 0); }
 function firmsData() {
@@ -2356,7 +2359,7 @@ function rmBlock(T, act) {
   }).join('') : '<div class="empty">Ninguna cuenta tiene límites configurados.</div>';
   var disc = '<svg class="rmd" viewBox="0 0 128 128" aria-hidden="true"><defs><radialGradient id="rg1" cx=".35" cy=".3"><stop offset="0" stop-color="#bfe0ff"/><stop offset=".55" stop-color="#4f8fe0"/><stop offset="1" stop-color="#1d3f77"/></radialGradient></defs><ellipse cx="64" cy="96" rx="52" ry="12" fill="rgba(0,0,0,.28)"/><ellipse cx="64" cy="84" rx="46" ry="15" fill="#2a4f8a"/><rect x="18" y="70" width="92" height="14" fill="#2a4f8a"/><ellipse cx="64" cy="70" rx="46" ry="15" fill="url(#rg1)"/><ellipse cx="64" cy="54" rx="34" ry="11" fill="#2a4f8a"/><rect x="30" y="44" width="68" height="10" fill="#2a4f8a"/><ellipse cx="64" cy="44" rx="34" ry="11" fill="url(#rg1)"/><ellipse cx="64" cy="30" rx="22" ry="7" fill="#f2a65a"/><rect x="42" y="24" width="44" height="6" fill="#d9803a"/><ellipse cx="64" cy="24" rx="22" ry="7" fill="#ffc78a"/></svg>';
   return '<div class="rm"><div class="rmh"><small>' + new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + '</small><h1>' + greet() + ', ' + esc(S.settings.name || 'trader') + '</h1>' +
-    '<div class="rmbig">' + disc + '<small>Resultado de ' + mo + '</small><div class="n ' + (T.month < 0 ? 'neg' : T.month > 0 ? 'pos' : '') + '" data-cu="' + T.month + '" data-cf="big">' + num + '</div><small>' + ks.length + (ks.length === 1 ? ' día operado' : ' días operados') + ' · ' + ops + (ops === 1 ? ' operación' : ' operaciones') + '</small></div>' +
+    '<div class="rmbig">' + disc + '<small>Resultado de ' + mo + '</small><div class="n ' + (T.month < 0 ? 'neg' : T.month > 0 ? 'pos' : '') + '" data-cu="' + T.month + '" data-cf="big">' + num + '</div><small>' + ks.length + (ks.length === 1 ? ' día operado' : ' días operados') + ' · ' + ops + (ops === 1 ? ' operación' : ' operaciones') + '</small>' + (T.wl.w || T.wl.l ? '<div class="rmwl"><div class="fb"><i class="p" style="width:' + (T.wl.w / Math.max(T.wl.w, T.wl.l) * 100).toFixed(1) + '%"></i>' + (T.wl.l ? '<i class="n" style="width:' + Math.max(1.5, T.wl.l / Math.max(T.wl.w, T.wl.l) * 100).toFixed(1) + '%"></i>' : '') + '</div><p><span>Ganado <b class="num">' + money(T.wl.w, true) + '</b></span><span>Perdido <b class="num">' + money(-T.wl.l, true) + '</b></span></p></div>' : '') + '</div>' +
     '<div class="rmb"><button type="button" class="p" data-act="openDay">' + ico('plus') + 'Registrar día</button><button type="button" class="s" data-act="focusSearch">Buscar</button></div></div>' +
     '<div class="rmk">' + cards + '</div>' +
     '<div class="rms"><h2>Cuentas en riesgo</h2><button class="link" data-act="go" data-v="riesgo">Ver todas</button></div>' + (nDead ? '<button type="button" class="rm-dead" data-act="go" data-v="actividad"><b>' + nDead + (nDead === 1 ? ' cuenta violada' : ' cuentas violadas') + '</b><span>Archivar</span></button>' : '') + rk +
@@ -2377,7 +2380,7 @@ function vResumenBase() {
   h += '<div class="grid k4 hero' + (UI._intro ? '' : ' intro') + '" style="margin:0 0 16px">' +
     tileX('inv', 'cash', money(T.bal), 'Balance total', 'Fondeadas ' + kfmt(T.balF) + ' · Challenges ' + kfmt(T.balC), '', miniBars(T.dm)) +
     tile('clock', money(T.today, true), 'Hoy', 'Todas las cuentas', sgn(T.today)) +
-    tile('cal', money(T.month, true), 'Este mes', 'Desde el ' + fD(T.ms), sgn(T.month)) +
+    tile('cal', money(T.month, true), 'Este mes', 'Ganado ' + money(T.wl.w, true) + ' · perdido ' + money(-T.wl.l, true), sgn(T.month)) +
     tileX('hi', 'pulse', wins + loss ? Math.round(wins / (wins + loss) * 100) + ' %' : '—', 'Días ganadores', 'Últimos 30 días hábiles' + (gl > 0 ? ' · factor ' + (gw / gl).toFixed(2) : ''), '', dotMatrix(T.dm, wd)) + '</div>';
   h += '<div class="rs-dash">' + evolCard();
   h += '<div class="grid r21"><div class="card"><div class="chead"><div><h2>Resultado de tus cuentas</h2><p class="sub">' + money(shown, true) + ' ' + periodLabel(UI.period) + '</p></div>' + seg('period', UI.period, [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['anio', 'Año']]) + '</div>' + barChart(bk) + '</div>';
