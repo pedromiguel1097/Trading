@@ -1945,6 +1945,22 @@ html[data-th=light] body[data-pro] :is(.c,.ym) :is(span,small){color:#33383F}htm
 html[data-th=light] body[data-pro] .search input::placeholder{color:var(--ph)!important;opacity:1}html[data-th=light] body[data-pro] .search>svg{color:var(--ink3)!important}
 html[data-th=light] body[data-pro] .qres{background:#fff!important;color:var(--ink)!important;box-shadow:0 20px 60px rgba(17,19,23,.18),0 0 0 1px var(--hl)!important}
 html[data-th=light] body[data-pro] .ah-t{color:var(--ink2)!important;text-shadow:none!important}html[data-th=light] body[data-pro] .ah-t i{background:var(--mid)!important}
+/* cuentas en tarjetas */
+body[data-pro] .acg{margin-top:6px}.acg-h{margin:26px 0 12px;font-size:20px;font-weight:650;letter-spacing:-.018em;color:var(--ink)}.acg-h:first-child{margin-top:18px}.acg-h span{margin-left:4px;font-weight:500;color:var(--ink2)}
+.acs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+body[data-pro] .al.ac{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;padding:18px 18px 16px!important;border:0;border-radius:22px!important;background:var(--sf);font-family:var(--font)}
+.ak-t{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}.ac .al-l{display:flex;align-items:baseline;gap:8px;min-width:0}body[data-pro] .ac .al-l b{font-size:16px;font-weight:600;letter-spacing:-.012em}body[data-pro] .ac .al-l small{margin:0;font-size:14px;color:var(--ink2)}
+.ak-m{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 16px}body[data-pro] .ac .al-r{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;text-align:left}body[data-pro] .ac .al-r b{font-size:29px;font-weight:650;letter-spacing:-.034em;line-height:1.1}body[data-pro] .ac .al-r small{margin:0;font-size:15px;font-weight:600}body[data-pro] .ac .pk{display:block;flex:none;width:84px;height:30px}
+.ak-b{display:flex;gap:5px}.ak-b u{flex:1;height:6px;border-radius:4px;background:var(--g4);overflow:hidden;text-decoration:none}.ak-b u.y,.ak-b.ok u{background:var(--pos)}.ak-b s{display:block;height:100%;border-radius:4px;background:var(--accent2)}
+.ak-d{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,32fr) minmax(0,30fr);gap:0;margin-top:14px}.ak-d>span{min-width:0}body[data-pro] .ak-d small{display:block;margin:0 0 2px;font-size:12.5px;color:var(--ink2)}body[data-pro] .ak-d b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;color:var(--ink)}body[data-pro] .ak-d b.pos{color:var(--pos)}body[data-pro] .ak-d b.neg{color:var(--neg)}body[data-pro] .ak-d b.warn{color:var(--warn)}
+body[data-pro] .acr .al-wrap{padding:6px 16px 6px 4px;margin-bottom:10px;border-radius:18px;background:var(--sf)}body[data-pro] .acr .al{padding:12px 14px!important;border:0;border-radius:14px!important;background:none!important}
+body[data-pro] .al.ac:hover{background:var(--sf)}@media (hover:hover){body[data-pro] .al.ac:hover{background:var(--sf2)}}body[data-pro] .al.ac:active{background:var(--sf2)}
+.ch-in .ak-b u.y,.ch-in .ak-b s{transform-origin:left;animation:chX .5s cubic-bezier(.2,.9,.25,1) .15s both}
+@media (max-width:700px){.acs{grid-template-columns:1fr;gap:12px}}
+
+.ak-d small{white-space:nowrap}@media (max-width:359px){body[data-pro] .al.ac{padding:16px 14px!important}body[data-pro] .ak-d b{font-size:12.5px}body[data-pro] .ak-d small{font-size:11.5px}.ac .pk{display:none!important}}
+body[data-pro] .acr .al{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l r";gap:0 12px}body[data-pro] .acr .al-r{display:block;text-align:right}
+body[data-pro] .top-r .ai-fab{transform:none!important}
 @media (display-mode:standalone) and (min-width:701px){body{padding-top:env(safe-area-inset-top)}body[data-pro] .top{top:env(safe-area-inset-top)!important}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><svg class="sk" viewBox="180 180 664 664"><defs><linearGradient id="skr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#BFC5CE"/></linearGradient><linearGradient id="skg" gradientUnits="userSpaceOnUse" x1="0" y1="326" x2="0" y2="698"><stop offset="0" stop-color="#5BE3A8"/><stop offset="1" stop-color="#2BAE76"/></linearGradient></defs><path class="k1" pathLength="1" d="M706.70 687.31A262 262 0 1 1 706.70 336.69" fill="none" stroke="url(#skr)" stroke-width="76" stroke-linecap="round"/><g fill="url(#skg)"><rect class="k2" x="495" y="326" width="34" height="372" rx="17"/><rect class="k3" x="440" y="396" width="144" height="232" rx="38"/></g></svg><p id="sk-t"></p></div>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -2966,13 +2982,23 @@ function accHero(r, i) {
     '<span class="ah-t"><i></i>' + (a.kind === 'funded' ? 'Fondeada' : 'Challenge') + '</span><span class="ah-s num ' + sgn(m.total) + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span>' +
     '<span class="ah-b"><b class="num">' + money(m.bal) + '</b><em class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</em><span class="ah-n">' + esc(a.name) + ' <small>' + esc(a.firm || 'Sin empresa') + '</small></span><span class="ah-m">' + statusPill(m) + inactPill(a, m) + '<small class="num">Hoy ' + money(m.todayPnl, true) + '</small></span></span></button>';
 }
+function accCard(r) {
+  var a = r.a, m = r.m, o = payPlan(r), q = m.inact, ch = a.kind !== 'funded', n = ch || !o.n ? 0 : Math.min(o.n, 12), hit = Math.min(n, o.hits.length), g = ch && m.target > 0 ? Math.max(0, Math.min(1, m.total / m.target)) : 0, st = m.status.text, D = [];
+  if (!m.breach) D.push(ch ? ['Objetivo', m.target > 0 ? (m.total >= m.target ? 'Cumplido' : 'Faltan ' + money(Math.ceil(m.target - m.total))) : 'Sin objetivo'] : ['Cobro', o.ready ? 'Listo' : o.none ? 'Sin reglas' : o.left || !o.miss[0] || o.miss[0].miss ? payText(o, 1) : 'Consistencia', o.ready ? 'pos' : '']);
+  D.push(['Margen hoy', m.breach ? 'Violada' : m.dailyHit ? 'Agotado' : m.maxLoss === null ? 'Sin límite' : money(Math.floor(m.maxLoss)), m.breach || m.dailyHit ? 'neg' : '']);
+  if (q && !m.breach) D.push(q.week ? ['Esta semana', q.wkOk ? 'Operada' : 'Sin operar', q.wkOk ? '' : q.over ? 'neg' : 'warn'] : ['Sin operar', q.days + (a.inactDays > 0 ? ' de ' + a.inactDays : '') + (q.days === 1 && !(a.inactDays > 0) ? ' día' : ' días'), q.over ? 'neg' : a.inactDays > 0 && q.left <= 2 ? 'warn' : '']);
+  return '<button type="button" class="al ac" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="ak-t"><span class="al-l"><b>' + esc(shortN(a)) + '</b><small>' + esc(a.firm || 'Sin empresa') + '</small></span>' + (st === 'Activa' || st === 'En curso' ? '' : statusPill(m)) + '</span>' +
+    '<span class="ak-m"><span class="al-r"><b class="num">' + money(m.bal) + '</b><small class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</small></span>' + proSpark(r) + '</span>' +
+    '<span class="ak-b' + (o.ready ? ' ok' : '') + '" aria-hidden="true">' + (n ? Array.apply(null, Array(n)).map(function (_, i) { return '<u class="' + (i < hit ? 'y' : '') + '"></u>'; }).join('') : '<u><s style="width:' + (g * 100).toFixed(1) + '%"></s></u>') + '</span>' +
+    '<span class="ak-d">' + D.map(function (d) { return '<span><small>' + d[0] + '</small><b class="num ' + (d[2] || '') + '">' + d[1] + '</b></span>'; }).join('') + '</span></button>';
+}
 function vArchivadas() {
   var rows = CTX.rows.filter(function (r) { return r.a.archived; }).sort(function (a, b) { return (a.a.order || 0) - (b.a.order || 0); });
   var h = pageHead('Archivadas', rows.length + (rows.length === 1 ? ' cuenta archivada' : ' cuentas archivadas') + ' · tus datos siguen guardados', '') + demoBanner();
   if (!rows.length) return h + '<div class="empty">No tienes cuentas archivadas. Al archivar una cuenta desde su ficha, aparece aquí con todo su historial, y puedes volver a activarla cuando quieras.</div>';
-  h += '<div class="card acc-list" style="display:block">' + rows.map(function (r) {
+  h += '<div class="acc-list acr" style="display:block">' + rows.map(function (r) {
     var a = r.a, m = r.m, nd = S.days.filter(function (d) { return d.acc === a.id; }).length;
-    return '<div class="al-wrap" style="display:flex;align-items:center;gap:8px"><button type="button" class="al" style="flex:1;min-width:0" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="al-l"><b>' + esc(a.name) + '</b><small>' + esc(a.firm || 'Sin empresa') + ' · ' + (a.kind === 'funded' ? 'Fondeada' : 'Challenge') + ' · ' + nd + (nd === 1 ? ' día' : ' días') + '</small></span><span class="al-r"><b class="num">' + money(m.bal) + '</b><small class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</small></span></button><button type="button" class="btn ghost sm" data-act="archAcc" data-v="' + esc(a.id) + '">Reactivar</button></div>';
+    return '<div class="al-wrap" style="display:flex;align-items:center;gap:8px"><button type="button" class="al" style="flex:1;min-width:0" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="al-l"><b>' + esc(shortN(a)) + '</b><small>' + esc(a.firm || 'Sin empresa') + ', ' + nd + (nd === 1 ? ' día' : ' días') + '</small></span><span class="al-r"><b class="num">' + money(m.bal) + '</b><small class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</small></span></button><button type="button" class="btn ghost sm" data-act="archAcc" data-v="' + esc(a.id) + '">Reactivar</button></div>';
   }).join('') + '</div><p class="note" style="margin:10px 4px 0">Archivar no borra nada: los días, retiros y costes de la cuenta se conservan. Pulsa una cuenta para ver su detalle.</p>';
   return h;
 }
@@ -2986,10 +3012,10 @@ function vCuentas() {
   var ready = CTX.act.filter(function (r) { return r.a.kind === 'challenge' && r.m.status.text === 'Objetivo cumplido'; });
   if (ready.length) h += '<div class="banner"><span><b>' + ready.map(function (r) { return esc(r.a.name); }).join(', ') + '</b> ' + (ready.length === 1 ? 'ha cumplido' : 'han cumplido') + ' el objetivo.</span><span class="acts"><button class="btn sm" data-act="openPass" data-v="ready">Pasar a fondeada</button></span></div>';
   if (!rows.length) return h + '<div class="empty">No hay cuentas en esta vista. Crea una con «Nueva cuenta» o importa tu copia desde Datos.</div>';
-  if (S.settings.accView === 'list') h += '<div class="card acc-list">' + rows.map(function (r) {
-    var a = r.a, m = r.m;
-    return '<button type="button" class="al" data-act="openAccount" data-v="' + esc(a.id) + '"><span class="al-l"><b>' + esc(a.name) + '</b><small>' + esc(a.firm || 'Sin empresa') + ' · ' + (a.kind === 'funded' ? 'Fondeada' : 'Challenge') + '</small>' + (a.archived || m.breach ? '' : paySeg(r)) + '</span><span class="al-r"><b class="num">' + money(m.bal) + '</b><small class="num ' + sgn(m.total) + '">' + money(m.total, true) + '</small></span><span class="al-s">' + inactPill(a, m) + statusPill(m) + (a.kind === 'funded' && !a.archived && m.status.text === 'Retiro posible' ? '<span class="pill pos">Retirar</span>' : '') + '</span></button>';
-  }).join('') + '</div>';
+  if (S.settings.accView === 'list') {
+    var G = f === 'activas' && (UI.accSort || 'manual') === 'manual' ? [['Fondeadas', rows.filter(function (r) { return r.a.kind === 'funded'; })], ['Challenges', rows.filter(function (r) { return r.a.kind !== 'funded'; })]] : [['', rows]];
+    h += '<div class="acc-list acg">' + G.filter(function (g) { return g[1].length; }).map(function (g) { return (g[0] ? '<h2 class="acg-h">' + g[0] + ' <span>' + g[1].length + '</span></h2>' : '') + '<div class="acs">' + g[1].map(accCard).join('') + '</div>'; }).join('') + '</div>';
+  }
   if (S.settings.accView !== 'list') h += '<div class="acc-hero">' + rows.map(function (r, i) { return accHero(r, i); }).join('') + '</div>';
   h += '<div class="card acc-cards"><div class="tw"><table><thead><tr><th>Cuenta</th><th>Tipo</th><th class="r">Balance</th><th class="r">Resultado</th><th class="r">Hoy</th><th class="r">Pérdida máx. hoy</th><th>Progreso</th><th>Estado</th><th class="r">Sin operar</th><th></th></tr></thead><tbody>' + rows.map(function (r) {
     var a = r.a, m = r.m, pr = a.kind === 'challenge' && m.target > 0 ? Math.max(0, Math.min(100, m.total / m.target * 100)) : null;
