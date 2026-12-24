@@ -2059,9 +2059,10 @@ function loadLocal() {
   } catch (e) {}
   return false;
 }
+var saveErr = false; /* el navegador no dejó guardar (memoria llena): toast() lo avisa */
 function save() {
   if (S.demo) return;
-  try { localStorage.setItem(LS, JSON.stringify({ accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: S.settings })); } catch (e) {}
+  try { localStorage.setItem(LS, JSON.stringify({ accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: S.settings })); saveErr = false; } catch (e) { saveErr = true; }
   schedulePush(); sbDirty();
 }
 
@@ -2075,7 +2076,7 @@ function docsFromState() {
 }
 
 /* ---------- nube entre dispositivos (Supabase) ---------- */
-var SB = { url: 'https://jucvrrxbjjuobujgmuup.supabase.co', key: 'sb_publishable_Dmt_0v4HwAN-zx8vqIxUYA_z1WA6Gu9', ses: null, m: { base: '', dirty: false }, st: 'off', last: 0, msg: '', timer: 0, busy: false };
+var SB = { url: 'https://jucvrrxbjjuobujgmuup.supabase.co', key: 'sb_publishable_Dmt_0v4HwAN-zx8vqIxUYA_z1WA6Gu9', ses: null, m: { base: '', dirty: false }, st: 'off', last: 0, msg: '', timer: 0, busy: false, rev: 0, skip: '' };
 try { SB.ses = JSON.parse(localStorage.getItem('tc-sb') || 'null'); SB.m = Object.assign(SB.m, JSON.parse(localStorage.getItem('tc-sbm') || '{}')); } catch (e) {}
 if (SB.ses) SB.st = 'ok';
 var SB_LOCAL = ['th', 'theme', 'lay', 'tabbar', 'accent', 'notif', 'accView', 'wall', 'wallDim'];
@@ -2104,33 +2105,45 @@ function sbPayload() {
 function sbApply(d, ts) {
   S.demo = false; S.accounts = d.accounts || []; S.days = d.days || []; S.payouts = d.payouts || []; S.expenses = d.expenses || [];
   var keep = {}; SB_LOCAL.forEach(function (k) { if (S.settings[k] !== undefined) keep[k] = S.settings[k]; }); S.settings = Object.assign({ name: 'Pedro', goal: 0 }, d.settings || {}, keep);
-  try { localStorage.setItem(LS, JSON.stringify({ accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: S.settings })); if (d.notes && d.notes.length) localStorage.setItem('tc-notes', JSON.stringify(d.notes)); } catch (e) {}
+  try { localStorage.setItem(LS, JSON.stringify({ accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: S.settings })); if (d.notes && (d.notes.length || SB.m.base)) localStorage.setItem('tc-notes', JSON.stringify(d.notes)); } catch (e) {}
   NB.list = []; SB.m = { base: ts, dirty: false }; sbSaveMeta(); render();
 }
-async function sbPush() {
-  await sbFresh(); var ts = new Date().toISOString();
-  var r = await sbCall('/rest/v1/tc_data?on_conflict=user_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=representation', body: { user_id: SB.ses.uid, data: sbPayload(), updated_at: ts } });
-  SB.m = { base: (r && r[0] && r[0].updated_at) || ts, dirty: false }; sbSaveMeta();
+/* con base, solo escribe si la nube sigue en la versión que conocemos; si otro dispositivo se adelantó, no la pisa */
+async function sbPush(base) {
+  await sbFresh(); var ts = new Date().toISOString(), rev = SB.rev, r;
+  if (base) r = await sbCall('/rest/v1/tc_data?user_id=eq.' + SB.ses.uid + '&updated_at=eq.' + encodeURIComponent(base), { method: 'PATCH', prefer: 'return=representation', body: { data: sbPayload(), updated_at: ts } });
+  else r = await sbCall('/rest/v1/tc_data?on_conflict=user_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=representation', body: { user_id: SB.ses.uid, data: sbPayload(), updated_at: ts } });
+  if (!Array.isArray(r)) throw new Error('Respuesta no válida de la nube');
+  if (!r[0]) { if (base) { sbLater(); return false; } throw new Error('La nube no guardó los datos'); }
+  /* lo que se apuntó mientras subía sigue pendiente */
+  SB.m = { base: r[0].updated_at || ts, dirty: SB.rev !== rev }; sbSaveMeta(); if (SB.m.dirty) sbLater(); return true;
 }
+function sbLater() { clearTimeout(SB.timer); SB.timer = setTimeout(function () { sbSync(false); }, 1800); }
+/* hay una ventana abierta o se está escribiendo: no cambiar la pantalla por debajo */
+function uiBusy() { var m = $('#modal'), a = document.activeElement; return !!((m && !m.hidden) || (a && a.closest && a.closest('#view') && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))); }
 async function sbSync(manual) {
-  if (!SB.ses || SB.busy) return;
+  if (!SB.ses) return; if (SB.busy) { if (SB.m.dirty) sbLater(); return; }
+  if (S.demo && ownData()) { if (manual) toast('Sal del ejemplo para sincronizar'); return; }
   SB.busy = true; SB.st = 'busy'; renderChrome();
   try {
     await sbFresh();
-    var rows = await sbCall('/rest/v1/tc_data?select=data,updated_at&user_id=eq.' + SB.ses.uid), rem = rows && rows[0], has = !S.demo && (S.accounts.length || S.days.length || S.payouts.length);
+    var rows = await sbCall('/rest/v1/tc_data?select=data,updated_at&user_id=eq.' + SB.ses.uid); if (!Array.isArray(rows)) throw new Error('Respuesta no válida de la nube');
+    var rem = rows[0], has = !S.demo && (S.accounts.length || S.days.length || S.payouts.length);
+    var hold = false;
     if (!rem) { if (has) await sbPush(); }
-    else if (SB.m.base === rem.updated_at) { if (SB.m.dirty) await sbPush(); }
-    else if ((!SB.m.dirty && SB.m.base) || !has) { sbApply(rem.data, rem.updated_at); if (manual) toast('Datos descargados de la nube'); }
-    else { sbConflict(rem); }
-    SB.st = 'ok'; SB.msg = ''; SB.last = Date.now(); if (manual) toast('Sincronizado');
+    else if (SB.m.base === rem.updated_at) { if (SB.m.dirty) await sbPush(SB.m.base); }
+    else if ((!SB.m.dirty && SB.m.base) || !has) { if (!manual && uiBusy()) hold = true; else sbApply(rem.data, rem.updated_at); if (manual) toast('Datos descargados de la nube'); }
+    else { hold = true; SB.msg = 'La nube tiene datos distintos. Pulsa Sincronizar ahora para elegir cuáles conservar.'; if (manual || (!uiBusy() && SB.skip !== rem.updated_at)) { SB.skip = rem.updated_at; sbConflict(rem); } }
+    if (hold) SB.st = SB.msg ? 'err' : 'ok';
+    if (!hold) { SB.st = 'ok'; SB.msg = ''; SB.last = Date.now(); if (manual) toast('Sincronizado'); }
   } catch (e) { SB.st = 'err'; SB.msg = sbFail(e); if (manual) toast(SB.msg); }
-  SB.busy = false; renderChrome(); if (route() === 'datos') render();
+  SB.busy = false; renderChrome(); if (route() === 'datos' && !uiBusy()) render();
 }
 function sbConflict(rem) {
   openModal('<h2>Hay datos distintos en la nube</h2><p class="sub">Este dispositivo y la nube tienen versiones diferentes. Elige cuál conservar: la otra se sustituirá.</p><div class="foot"><button type="button" class="btn ghost" data-act="sbUseCloud">Usar la nube</button><button type="button" class="btn" data-act="sbUseLocal">Usar este dispositivo</button></div>');
   SB._rem = rem;
 }
-function sbDirty() { if (!SB.ses || S.demo) return; SB.m.dirty = true; sbSaveMeta(); clearTimeout(SB.timer); SB.timer = setTimeout(function () { sbSync(false); }, 1800); }
+function sbDirty() { if (!SB.ses || S.demo) return; SB.rev++; SB.m.dirty = true; sbSaveMeta(); sbLater(); }
 async function sbAuth(kind) {
   var em = ($('#sb-email') || {}).value, pw = ($('#sb-pass') || {}).value; em = (em || '').trim();
   if (!em || !pw) return toast('Escribe tu email y una contraseña');
@@ -2234,17 +2247,21 @@ function demoData() {
   return { accounts: accounts, days: days, payouts: payouts };
 }
 function loadDemo() { var d = demoData(); S.accounts = d.accounts; S.days = d.days; S.payouts = d.payouts; S.expenses = []; S.demo = true; }
+/* tus datos siguen guardados mientras miras el ejemplo */
+function ownData() { try { var r = JSON.parse(localStorage.getItem(LS) || 'null'); return !!(r && Array.isArray(r.accounts) && (r.accounts.length || (r.days || []).length || (r.payouts || []).length || (r.expenses || []).length)); } catch (e) { return false; } }
 function leaveDemo() { S.accounts = []; S.days = []; S.payouts = []; S.expenses = []; S.demo = false; }
 
 /* ---------- análisis de cuentas ---------- */
 function analyze(a, ds) {
   var size = +a.size || 0, ddUSD = size * (a.ddPct || 0) / 100, dayLimit = size * (a.dailyPct || 0) / 100;
   var total = 0, best = 0, worst = 0, peak = size, breach = null, active = 0, dailyHits = 0;
-  function floorAt(pk) { if (!(a.ddPct > 0)) return null; if (a.ddType === 'trailing') return pk - ddUSD; if (a.ddType === 'trailing_lock') return Math.min(size + (a.lockUSD || 0), pk - ddUSD); return size - ddUSD; }
+  /* en algunos planes el primer retiro deja el suelo fijo: Topstep en el saldo inicial, MFFU Pro en inicial + 100 */
+  var payLock = a.kind === 'funded' && a.ddType !== 'static' && !!a.payLock, fixed = false;
+  function floorAt(pk) { if (!(a.ddPct > 0)) return null; if (fixed) return size + (a.lockUSD || 0); if (a.ddType === 'trailing') return pk - ddUSD; if (a.ddType === 'trailing_lock') return Math.min(size + (a.lockUSD || 0), pk - ddUSD); return size - ddUSD; }
   var wd = 0, pays = S.payouts.filter(function (p) { return p.acc === a.id && p.date >= (a.phaseStart || ''); });
   var evs = ds.map(function (d) { return { d: d.date, k: 0, x: d }; }).concat(pays.map(function (p) { return { d: p.date, k: 1, x: p }; })).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : x.k - y.k; });
   evs.forEach(function (ev) {
-    if (ev.k === 1) { wd += ev.x.amount; peak -= ev.x.amount; return; }
+    if (ev.k === 1) { wd += ev.x.amount; if (payLock) fixed = true; return; /* un retiro baja el saldo, no el suelo del drawdown */ }
     var d = ev.x;
     total += d.pnl; var b = size + total - wd; peak = Math.max(peak, b); best = Math.max(best, d.pnl); worst = Math.min(worst, d.pnl);
     if (d.trades > 0 || d.pnl !== 0) active++;
@@ -3764,7 +3781,7 @@ function render() {
 function openModal(html) { var m = $('#modal'); m.innerHTML = '<div class="mp" role="dialog" aria-modal="true">' + html + '</div>'; m.hidden = false; stackTables(m); var f = m.querySelector('input,select,textarea'); if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 30); }
 window.addEventListener('hashchange', function () { var m = document.getElementById('modal'); if (m && !m.hidden) closeModal(); });
 function closeModal() { var m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
-function toast(t, kind) { var n = $('#toast'); kind = kind || (/no se pudo|no he podido|error|no cabe|no puede|aquí no|inválid|falta/i.test(t) ? 'err' : /guardad|añadid|actualizad|archivad|reactivad|quitad|copiad|registrad|borrad|eliminad|foto/i.test(t) ? 'ok' : ''); n.className = 'toast' + (kind ? ' t-' + kind : ''); n.textContent = t; n.hidden = false; n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; clearTimeout(toast.t); toast.t = setTimeout(function () { n.hidden = true; }, kind === 'err' ? 4800 : 3200); }
+function toast(t, kind) { var n = $('#toast'); if (saveErr) { t = 'No se pudo guardar: la memoria de la app está llena. Quita recibos o la foto y descarga una copia en Ajustes.'; kind = 'err'; } kind = kind || (/no se pudo|no he podido|error|no cabe|no puede|aquí no|inválid|falta/i.test(t) ? 'err' : /guardad|añadid|actualizad|archivad|reactivad|quitad|copiad|registrad|borrad|eliminad|foto/i.test(t) ? 'ok' : ''); n.className = 'toast' + (kind ? ' t-' + kind : ''); n.textContent = t; n.hidden = false; n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; clearTimeout(toast.t); toast.t = setTimeout(function () { n.hidden = true; }, kind === 'err' ? 4800 : 3200); }
 function guardDemo() {
   if (!S.demo) return false;
   openModal('<h2>Estás viendo datos de ejemplo</h2><p class="sub">Para guardar tus propios datos, importa tu copia de Mi Trading o empieza con tus cuentas. Los datos de ejemplo se quitarán.</p><div class="foot"><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn ghost" data-act="startOwn">Empezar con mis cuentas</button><button class="btn" data-act="go" data-v="datos">Importar mi copia</button></div>');
@@ -3909,15 +3926,24 @@ function openDay(pre) {
   $('#day-form').addEventListener('submit', function (e) { e.preventDefault(); saveDay(); });
   $('#d-pnl').addEventListener('input', dayHint); $('#d-date').addEventListener('change', dateSync); $('#d-date').addEventListener('input', dateSync); dateSync();
 }
+/* 1,250 · 1.250 · 1,250.50 · 1.250,50 · 12,5 */
+function numTxt(t) {
+  t = String(t).replace(/[^0-9.,\-]/g, ''); var neg = t.charAt(0) === '-'; t = t.replace(/-/g, '');
+  var c = t.lastIndexOf(','), p = t.lastIndexOf('.');
+  if (/^[1-9]\d{0,2}([.,]\d{3})+$/.test(t) && !(c >= 0 && p >= 0)) t = t.replace(/[.,]/g, '');
+  else if (c >= 0 && p >= 0) t = c > p ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  else t = t.replace(',', '.');
+  return t && isFinite(+t) ? (neg ? -1 : 1) * +t : NaN;
+}
 function readPnl() {
   var inp = $('#d-pnl'); if (!inp) return NaN;
-  var raw = String(inp.value || '').replace(/\s/g, '').replace(/[\u2212\u2013\u2014]/g, '-').replace(',', '.').replace(/[^0-9.\-]/g, ''), v = parseFloat(raw), sg = $('#d-sign button[aria-pressed="true"]');
+  var raw = String(inp.value || '').replace(/\s/g, '').replace(/[\u2212\u2013\u2014]/g, '-'), v = numTxt(raw), sg = $('#d-sign button[aria-pressed="true"]');
   if (!isFinite(v)) return NaN;
   return v < 0 ? v : Math.abs(v) * (sg && sg.getAttribute('data-v') === '-1' ? -1 : 1);
 }
 function dayHint() {
   var i = $('#d-pnl'), p = readPnl(), t = $('#d-tot'), n = $$('#day-accs input:checked').length; if (!i) return; i.style.width = Math.max(1, i.value.length) + 'ch'; dst('');
-  if (t) t.textContent = !$('#day-accs') ? '' : !n ? 'Elige abajo en qué cuentas' : n === 1 ? 'En 1 cuenta' : isFinite(p) && p ? money(p * n, true) + ' en total, ' + n + ' cuentas' : 'En cada una de las ' + n + ' cuentas';
+  if (t) t.textContent = !$('#day-accs') ? '' : !n ? 'Elige abajo en qué cuentas' : n === 1 ? (isFinite(p) && p ? money(p, true, p % 1 !== 0) + ' en 1 cuenta' : 'En 1 cuenta') : isFinite(p) && p ? money(p * n, true) + ' en total, ' + n + ' cuentas' : 'En cada una de las ' + n + ' cuentas';
 }
 function dayChecks() { return activeAccs().map(function (a) { return '<label class="rc"><input type="checkbox" value="' + esc(a.id) + '"' + (daySel.indexOf(a.id) >= 0 ? ' checked' : '') + '><span><b>' + esc(a.name.replace(/\s*Funded$/, '').replace(/^(Lucid|Tradeify) (?=Flex|Select)/, '').replace(/\s+/g, ' ')) + '</b><small>' + esc(a.firm || 'Sin empresa') + (a.kind === 'funded' ? ' · Fondeada' : ' · Challenge') + '</small></span></label>'; }).join(''); }
 function readDaySel() { daySel = $$('#day-accs input:checked').map(function (x) { return x.value; }); return daySel; }
@@ -3937,7 +3963,7 @@ function saveDay() {
 function openEditDay(id) {
   if (guardDemo()) return; var d = S.days.filter(function (x) { return x.id === id; })[0]; if (!d) return;
   var a = S.accounts.filter(function (x) { return x.id === d.acc; })[0], neg = d.pnl < 0;
-  openModal('<h2>Editar día</h2><p class="sub">' + esc(a ? a.name : 'Cuenta') + ' · ' + fDL(d.date) + '</p><form id="ed-form" novalidate><div class="fgrid">' + resultField(Math.abs(d.pnl), neg, false) + '<div class="rgp wide">' + stepperField(d.trades || 0) + '<label class="rr"><span>Nota</span><input type="text" id="d-note" maxlength="160" placeholder="Opcional" value="' + esc(d.note || '') + '"></label></div></div><p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="edBack">' + (UI._cd ? 'Volver' : 'Cancelar') + '</button><button type="submit" class="btn">Guardar cambios</button></div><button type="button" class="tx del" data-act="dayDel" data-v="' + esc(d.id) + '">Quitar este día</button></form>');
+  openModal('<h2>Editar día</h2><p class="sub">' + esc(a ? a.name : 'Cuenta') + ' · ' + fDL(d.date) + '</p><form id="ed-form" novalidate><div class="fgrid">' + resultField(Math.round(Math.abs(d.pnl) * 100) / 100, neg, false) + '<div class="rgp wide">' + stepperField(d.trades || 0) + '<label class="rr"><span>Nota</span><input type="text" id="d-note" maxlength="160" placeholder="Opcional" value="' + esc(d.note || '') + '"></label></div></div><p class="status" id="d-st" role="status"></p><div class="foot"><button type="button" class="btn ghost" data-act="edBack">' + (UI._cd ? 'Volver' : 'Cancelar') + '</button><button type="submit" class="btn">Guardar cambios</button></div><button type="button" class="tx del" data-act="dayDel" data-v="' + esc(d.id) + '">Quitar este día</button></form>');
   $('#d-pnl').addEventListener('input', dayHint);
   $('#ed-form').addEventListener('submit', function (e) {
     e.preventDefault(); var p = readPnl(); if (!isFinite(p)) return dst('Indica el resultado del día (puede ser negativo).', true);
@@ -3962,7 +3988,7 @@ var SRC3 = 'Reglas consultadas el 23-dic-2026 en webs que comparan empresas (no 
 var WSN = 'Solo está publicado el objetivo de 50K (3.000 $): en los demás tamaños pon tú el objetivo. ';
 var ONE = 'Una sola regla, la pérdida máxima. Se elige 3 % o 4 % al comprar; aquí va el 3 %, cámbialo si elegiste el 4 %. Sin límite diario ni consistencia, retiros diarios desde 50 $. Tu reparto empieza en el 50 % y sube hasta el 90 %. En la evaluación el drawdown puede ser estático o EOD según lo que compraste.';
 function ONR(z, t) { return { challenge: t ? RR({ tgt: z * t, dd: z * .03, ddType: 'static', inact: 30 }) : RR({}), funded: RR({ dd: z * .03, ddType: 'static', payMin: 50, split: 50, inact: 30 }) }; }
-function TOP(z, f) { var e = { 50000: [3000, 2000], 100000: [6000, 3000], 150000: [9000, 4500] }[z]; return { challenge: RR({ tgt: e[0], dd: e[1], ddType: 'trailing_lock', cons: 55, minDays: 2 }), funded: RR(Object.assign({ dd: e[1], ddType: 'trailing_lock', payMin: 125, pctMax: 50, split: 90, inact: 30 }, f)) }; }
+function TOP(z, f) { var e = { 50000: [3000, 2000], 100000: [6000, 3000], 150000: [9000, 4500] }[z]; return { challenge: RR({ tgt: e[0], dd: e[1], ddType: 'trailing_lock', cons: 55, minDays: 2 }), funded: RR(Object.assign({ dd: e[1], ddType: 'trailing_lock', payMin: 125, payLock: 1, pctMax: 50, split: 90, inact: 30 }, f)) }; }
 var MFF = { 25000: [1500, 1000, 600, 250, 1000], 50000: [3000, 2000, 1000, 500, 2000], 100000: [6000, 3000, 1750, 1000, 3000], 150000: [9000, 4500, 2500, 1500, 4500] };
 var FNR = { 25000: [1500, 1000, 500, 600], 50000: [3000, 2000, 1000, 1000], 100000: [5000, 2500, 1250, 2000] };
 var WSF = { 25000: [0, 1000, 500, 100, 1000], 50000: [3000, 2000, 1000, 150, 1500], 100000: [0, 3000, 2000, 200, 2000], 150000: [0, 4500, 3000, 250, 2500] };
@@ -3998,7 +4024,7 @@ var PRESETS = [
     { id: 'rapideod', name: 'Rapid EOD', short: 'Rapid EOD', eval: true, sizes: [25000, 50000], note: 'Evaluación: consistencia 30 % y mínimo 4 días. Fondeada con drawdown EOD, sin consistencia, retiros diarios. En 25K el objetivo es una estimación (el de los demás planes de 25K) y el tope del drawdown no está publicado: confírmalos.',
       build: function (z) { var e = MFF[z]; return { challenge: RR({ tgt: e[0], dd: e[1], cons: 30, minDays: 4, inact: 7 }), funded: RR({ dd: e[1], ddType: 'trailing_lock', lock: 100, buf: e[1] + 100, payMin: 500, split: 90, inact: 7 }) }; } },
     { id: 'pro', name: 'Pro', short: 'Pro', eval: true, sizes: [50000, 100000, 150000], note: 'Evaluación: consistencia 50 % y mínimo 2 días. Fondeada: sin consistencia, retiro cada 14 días naturales desde el primer trade. El drawdown se fija en inicial + 100 $ con el primer retiro aprobado.',
-      build: function (z) { var e = MFF[z]; return { challenge: RR({ tgt: e[0], dd: e[1], cons: 50, minDays: 2, inact: 7 }), funded: RR({ dd: e[1], ddType: 'trailing_lock', lock: 100, buf: e[1] + 100, payMin: 1000, split: 80, inact: 7 }) }; } },
+      build: function (z) { var e = MFF[z]; return { challenge: RR({ tgt: e[0], dd: e[1], cons: 50, minDays: 2, inact: 7 }), funded: RR({ dd: e[1], ddType: 'trailing_lock', lock: 100, buf: e[1] + 100, payMin: 1000, payLock: 1, split: 80, inact: 7 }) }; } },
     { id: 'builder', name: 'Builder', short: 'Builder', eval: true, sizes: [25000, 50000, 100000, 150000], note: 'Evaluación en 1 día y sin consistencia. El límite diario solo pausa el día. Fondeada: 2 días operados por ciclo y mejor día máximo 50 %. Los objetivos de 100K y 150K son una estimación (6 %): confírmalos. El 50K también se vende con drawdown de 1.500 $.',
       build: function (z) { var e = MFF[z]; return { challenge: RR({ tgt: e[0], dd: e[1], day: e[2], minDays: 1, inact: 7 }), funded: RR({ dd: e[1], day: e[2], ddType: 'trailing_lock', lock: 100, minDays: 2, cons: 50, buf: e[1] + 100, cycGoal: e[3], payMin: e[3], cap: e[4], split: 80, inact: 7 }) }; } }
   ] },
@@ -4038,7 +4064,7 @@ function withInact(o, firm) { var fd = firmInact(firm); if (fd && o) ['challenge
 function applyRules(a) {
   var size = +a.size || 0, r = (a.rules && a.rules[a.kind]) || RR({}), pc = function (x) { return size > 0 ? (x || 0) / size * 100 : 0; };
   a.targetPct = a.kind === 'funded' ? 0 : pc(r.tgt); a.dailyPct = pc(r.day); a.ddPct = pc(r.dd); a.ddType = r.ddType || 'trailing'; a.lockUSD = r.lock || 0;
-  a.minDays = r.minDays || 0; a.consPct = r.cons || 0; a.inactDays = r.inact || 0; a.inactWk = r.inactWk || 0; a.winDays = r.winDays || 0; a.winMin = r.winMin || 0; a.cycGoal = r.cycGoal || 0; a.split = r.split || 0; a.payMin = r.payMin || 0; a.buf = r.buf || 0; a.cap = r.cap || 0; a.pctMax = r.pctMax || 0; a.dayHard = r.hard || 0;
+  a.minDays = r.minDays || 0; a.consPct = r.cons || 0; a.inactDays = r.inact || 0; a.inactWk = r.inactWk || 0; a.winDays = r.winDays || 0; a.winMin = r.winMin || 0; a.cycGoal = r.cycGoal || 0; a.split = r.split || 0; a.payMin = r.payMin || 0; a.buf = r.buf || 0; a.cap = r.cap || 0; a.pctMax = r.pctMax || 0; a.payLock = r.payLock || 0; a.dayHard = r.hard || 0;
 }
 function firmInact(f) { f = String(f || '').toLowerCase(); if (f.indexOf('tradeify') >= 0) return { inact: 7, wk: 1 }; if (f.indexOf('lucid') >= 0) return { inact: 30, wk: 0 }; return null; }
 function migRules(a) {
@@ -4049,6 +4075,8 @@ function migRules(a) {
   ['buf', 'cap', 'payMin'].forEach(function (k) { if (!r[k] && b[k]) r[k] = b[k]; });
   if (cands[0].id === 'selectdaily' && r.cycGoal && r.cycGoal === b.buf) r.cycGoal = 0;
 }
+/* cuentas sin el dato guardado: se deduce de la empresa y del plan que lleva el nombre */
+function payLocks(a) { var f = String(a.firm || '').toLowerCase().replace(/[^a-z]/g, ''); return f.indexOf('topstep') >= 0 || (/^(myfundedfutures|mffu?)/.test(f) && /\bpro\b/i.test(a.name || '')); }
 function normAcc(a) {
   if (!a.rules) {
     var size = +a.size || 0, p = function (x) { return Math.round((x || 0) * size) / 100; };
@@ -4061,9 +4089,10 @@ function normAcc(a) {
   var fd = firmInact(a.firm);
   if (fd) ['challenge', 'funded'].forEach(function (k) { var r = a.rules[k]; if (r && !r.inactV) { r.inact = fd.inact; r.inactWk = fd.wk; r.inactV = 1; } });
   if (!a.rules.challenge) a.rules.challenge = RR({}); if (!a.rules.funded) a.rules.funded = RR({ split: 90 });
+  if (a.rules.funded.payLock == null) a.rules.funded.payLock = payLocks(a) ? 1 : 0;
   applyRules(a);
 }
-var RF = [['tgt', 'Objetivo de beneficio (USD)', 'c'], ['day', 'Pérdida diaria máxima (USD, 0 = sin límite)', 'cf'], ['hard', 'Si tocas la pérdida diaria, ¿pierdes la cuenta? (1 = sí, 0 = no)', 'cf'], ['dd', 'Drawdown máximo (USD)', 'cf'], ['ddType', 'Tipo de drawdown', 'cf'], ['lock', 'El drawdown deja de subir en saldo inicial + (USD)', 'cf'], ['minDays', 'Días mínimos de trading', 'cf'], ['cons', 'Consistencia: mejor día máximo (% del beneficio)', 'cf'], ['winDays', 'Días ganadores necesarios para retirar', 'f'], ['winMin', 'Cada día ganador debe ser al menos de (USD)', 'f'], ['cycGoal', 'Beneficio mínimo para pedir un retiro (USD)', 'f'], ['payMin', 'Retiro mínimo (USD)', 'f'], ['buf', 'Saldo mínimo para retirar: inicial + (USD, 0 = sin mínimo)', 'f'], ['cap', 'Tope por retiro (USD, 0 = sin tope)', 'f'], ['pctMax', 'Parte del beneficio que puedes retirar cada vez (%, 0 = todo)', 'f'], ['split', 'Tu reparto (%)', 'f'], ['inact', 'Límite de inactividad (días naturales, 0 = sin límite)', 'cf'], ['inactWk', 'Inactividad semanal (1 = hay que hacer 1 trade cada semana, lun–vie)', 'cf']];
+var RF = [['tgt', 'Objetivo de beneficio (USD)', 'c'], ['day', 'Pérdida diaria máxima (USD, 0 = sin límite)', 'cf'], ['hard', 'Si tocas la pérdida diaria, ¿pierdes la cuenta? (1 = sí, 0 = no)', 'cf'], ['dd', 'Drawdown máximo (USD)', 'cf'], ['ddType', 'Tipo de drawdown', 'cf'], ['lock', 'El drawdown deja de subir en saldo inicial + (USD)', 'cf'], ['payLock', 'El primer retiro deja fijo el drawdown en ese punto (1 = sí, 0 = no)', 'f'], ['minDays', 'Días mínimos de trading', 'cf'], ['cons', 'Consistencia: mejor día máximo (% del beneficio)', 'cf'], ['winDays', 'Días ganadores necesarios para retirar', 'f'], ['winMin', 'Cada día ganador debe ser al menos de (USD)', 'f'], ['cycGoal', 'Beneficio mínimo para pedir un retiro (USD)', 'f'], ['payMin', 'Retiro mínimo (USD)', 'f'], ['buf', 'Saldo mínimo para retirar: inicial + (USD, 0 = sin mínimo)', 'f'], ['cap', 'Tope por retiro (USD, 0 = sin tope)', 'f'], ['pctMax', 'Parte del beneficio que puedes retirar cada vez (%, 0 = todo)', 'f'], ['split', 'Tu reparto (%)', 'f'], ['inact', 'Límite de inactividad (días naturales, 0 = sin límite)', 'cf'], ['inactWk', 'Inactividad semanal (1 = hay que hacer 1 trade cada semana, lun–vie)', 'cf']];
 function ruleFields(pre, r, kind) {
   return '<div class="fgrid">' + RF.filter(function (f) { return f[2].indexOf(kind) >= 0; }).map(function (f) {
     if (f[0] === 'ddType') return '<label class="f"><span>' + f[1] + '</span><select id="' + pre + '-ddType">' + [['trailing', 'Trailing'], ['static', 'Estático'], ['trailing_lock', 'Trailing con tope']].map(function (o) { return '<option value="' + o[0] + '"' + (r.ddType === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
@@ -4104,6 +4133,8 @@ function saveAcc(id) {
   var old = id === 'new' ? null : S.accounts.filter(function (x) { return x.id === id; })[0];
   var a = Object.assign({}, old || { id: newId(), archived: false, ts: Date.now(), order: S.accounts.reduce(function (m, x) { return Math.max(m, x.order || 0); }, 0) + 1 }, { name: name, firm: $('#a-firm').value.trim(), kind: $('#a-kind').value, size: size, cost: cost, rules: { challenge: rc, funded: rf } });
   if (old && old.kind === 'challenge' && a.kind === 'funded' && !a.passedOn) { a.passedOn = TODAY; UI._passed = a.name; }
+  /* lo que se guarda en el formulario manda sobre los valores por defecto de la empresa */
+  var pre = !!$('#pr-plan').value; [rc, rf].forEach(function (x) { if (old || pre || x.inact > 0) x.inactV = 1; }); if (pre) a.rv = 1; if (!old && !pre && !rf.payLock) delete rf.payLock;
   normAcc(a);
   if (old) S.accounts[S.accounts.indexOf(old)] = a; else S.accounts.push(a);
   save(); closeModal(); UI.acc = a.id; if (id === 'new') location.hash = '#cuenta'; render(); toast('Cuenta guardada'); if (UI._passed) { celebrate('funded', '¡Cuenta fondeada!', UI._passed); UI._passed = null; }
@@ -4144,6 +4175,23 @@ function openPass(pre) {
 
 /* ---------- importar y exportar ---------- */
 var impPending = null;
+function notesGet() { try { var n = JSON.parse(localStorage.getItem(NBK) || '[]'); return Array.isArray(n) ? n : []; } catch (e) { return []; } }
+/* las notas de un archivo solo conservan texto y formato básico */
+function cleanHtml(h) {
+  var d = new DOMParser().parseFromString('<body>' + String(h || ''), 'text/html');
+  d.querySelectorAll('script,style,iframe,object,embed,svg,math,template,noscript').forEach(function (x) { x.remove(); });
+  d.body.querySelectorAll('*').forEach(function (x) {
+    if (!/^(H1|H2|H3|P|DIV|BR|B|STRONG|I|EM|U|S|STRIKE|UL|OL|LI|SPAN|FONT)$/.test(x.tagName)) { x.replaceWith.apply(x, [].slice.call(x.childNodes)); return; }
+    var bg = x.style.backgroundColor; [].slice.call(x.attributes).forEach(function (a) { x.removeAttribute(a.name); }); if (bg) x.style.backgroundColor = bg;
+  });
+  return d.body.innerHTML;
+}
+function importNotes(list, merge) {
+  if (!list || !list.length) return;
+  var n = list.filter(function (x) { return x && typeof x === 'object'; }).map(function (x) { return { id: String(x.id || newId()), title: String(x.title || ''), html: cleanHtml(x.html), date: /^\d{4}-\d\d-\d\d$/.test(x.date || '') ? x.date : TODAY }; });
+  if (merge) { var cur = notesGet(), have = {}; cur.forEach(function (x) { have[x.id] = 1; }); n = cur.concat(n.filter(function (x) { return !have[x.id]; })); }
+  try { localStorage.setItem(NBK, JSON.stringify(n)); NB.list = []; NB.cur = null; } catch (e) { saveErr = true; }
+}
 function parseBackup(o) {
   if (o && o.app === 'mi-trading' && o.data) {
     var main = null, aj = {}; try { main = JSON.parse(o.data['cuentas-fondeadas-v1'] || 'null'); } catch (e) {}
@@ -4152,11 +4200,11 @@ function parseBackup(o) {
     var days = (main.days || []).filter(function (d) { return d && d.acc && /^\d{4}-\d\d-\d\d$/.test(d.date || ''); }).map(function (d) { return { id: String(d.id || d.acc + '_' + d.date), acc: String(d.acc), date: d.date, pnl: +d.pnl || 0, trades: +d.trades || 0, note: String(d.note || '') }; });
     return { accounts: accs, days: days, payouts: [], expenses: [], from: 'Mi Trading' };
   }
-  if (o && o.app === 'trading-control' && o.state && (Array.isArray(o.state.accounts) || Array.isArray(o.state.expenses))) return { accounts: o.state.accounts || [], days: o.state.days || [], payouts: o.state.payouts || [], expenses: (o.state.expenses || []).filter(function (x) { return x && x.date && isFinite(+x.amount); }).map(function (x) { return { id: String(x.id || newId()), date: String(x.date), firm: String(x.firm || ''), desc: String(x.desc || ''), kind: x.kind || 'cuenta', amount: +x.amount }; }), expOnly: !Array.isArray(o.state.accounts) && !(o.state.days || []).length, settings: o.state.settings, from: 'Trading Control' };
+  if (o && o.app === 'trading-control' && o.state && (Array.isArray(o.state.accounts) || Array.isArray(o.state.expenses))) return { accounts: o.state.accounts || [], days: o.state.days || [], payouts: o.state.payouts || [], expenses: (o.state.expenses || []).filter(function (x) { return x && x.date && isFinite(+x.amount); }).map(function (x) { return Object.assign({}, x, { id: String(x.id || newId()), date: String(x.date), firm: String(x.firm || ''), desc: String(x.desc || ''), kind: x.kind || 'cuenta', amount: +x.amount }); }), expOnly: !Array.isArray(o.state.accounts) && !(o.state.days || []).length, settings: o.state.settings, notes: Array.isArray(o.state.notes) ? o.state.notes : null, from: 'Trading Control' };
   throw new Error('Ese archivo no es una copia de Mi Trading ni de este panel.');
 }
 function onImportFile() {
-  var f = this.files && this.files[0]; if (!f) return; var st = $('#imp-st'), box = $('#imp-box'); st.textContent = ''; st.className = 'status'; box.innerHTML = '';
+  var f = this.files && this.files[0]; if (!f) return; if (S.demo && ownData()) { leaveDemo(); loadLocal(); } var st = $('#imp-st'), box = $('#imp-box'); st.textContent = ''; st.className = 'status'; box.innerHTML = '';
   var rd = new FileReader(); rd.onerror = function () { st.textContent = 'No se pudo leer el archivo.'; st.className = 'status err'; };
   rd.onload = function () {
     try { impPending = parseBackup(JSON.parse(String(rd.result))); } catch (e) { st.textContent = e.message && e.message.indexOf('Unexpected') < 0 ? e.message : 'Ese archivo no es una copia válida.'; st.className = 'status err'; return; }
@@ -4176,10 +4224,10 @@ function applyImport(merge) {
     var pi = {}; S.payouts.forEach(function (x) { pi[x.id] = 1; }); p.payouts.forEach(function (x) { if (!pi[x.id]) S.payouts.push(x); });
     mergeExp(p.expenses || []);
   }
-  impPending = null; save(); render(); toast('Datos importados: ' + S.accounts.length + ' cuentas, ' + S.days.length + ' días');
+  impPending = null; save(); importNotes(p.notes, merge); render(); toast('Datos importados: ' + S.accounts.length + ' cuentas, ' + S.days.length + ' días');
 }
 async function doExport() {
-  var out = { app: 'trading-control', version: 1, exportedAt: new Date().toISOString(), state: { accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: S.settings } }, blob = new Blob([JSON.stringify(out)], { type: 'application/json' }), name = 'Trading-Control-copia-' + TODAY + '.json', st = $('#exp-st');
+  var out = { app: 'trading-control', version: 1, exportedAt: new Date().toISOString(), state: { accounts: S.accounts, days: S.days, payouts: S.payouts, expenses: S.expenses, settings: S.settings, notes: notesGet() } }, blob = new Blob([JSON.stringify(out)], { type: 'application/json' }), name = 'Trading-Control-copia-' + TODAY + '.json', st = $('#exp-st');
   function say(t, e) { if (st) { st.textContent = t; st.className = 'status' + (e ? ' err' : ''); } }
   try {
     var dl = null; if (window.claude && window.claude.use) { try { dl = await window.claude.use('downloads'); } catch (e) { dl = null; } }
@@ -4197,8 +4245,8 @@ var ACT = {
   sbUp: function () { sbAuth('up'); },
   sbNow: function () { sbSync(true); },
   sbOut: function () { SB.ses = null; SB.m = { base: '', dirty: false }; SB.st = 'off'; sbSaveSes(); sbSaveMeta(); toast('Sesión cerrada. Los datos siguen en este dispositivo'); render(); },
-  sbUseCloud: function () { var r = SB._rem; closeModal(); if (r) { sbApply(r.data, r.updated_at); toast('Datos de la nube cargados'); } },
-  sbUseLocal: function () { closeModal(); SB.busy = false; sbPush().then(function () { toast('Nube actualizada con este dispositivo'); render(); }).catch(function (e) { toast(sbFail(e)); }); },
+  sbUseCloud: function () { var r = SB._rem; closeModal(); if (r) { SB.st = 'ok'; SB.msg = ''; sbApply(r.data, r.updated_at); toast('Datos de la nube cargados'); } },
+  sbUseLocal: function () { closeModal(); SB.busy = false; sbPush().then(function () { SB.st = 'ok'; SB.msg = ''; SB.last = Date.now(); toast('Nube actualizada con este dispositivo'); render(); }).catch(function (e) { toast(sbFail(e)); }); },
   evTog: function (t) { var id = t.dataset.v, a = (UI.evSel || []).slice(); if (!a.length) { var rr = CTX.rows.filter(function (r) { return !r.a.archived; }); if (rr.length) a = [rr[0].a.id]; } var i = a.indexOf(id); if (i >= 0) { if (a.length > 1) a.splice(i, 1); } else a.push(id); UI.evSel = a; render(); },
   evMode: function (t) { UI.evMode = t.dataset.v; render(); },
   evRange: function (t) { UI.evRange = t.dataset.v; render(); },
@@ -4268,8 +4316,8 @@ var ACT = {
   openPass: function (t) { closeModal(); openPass(t.dataset.v); },
   delPayout: function (t) { if (S.demo) return guardDemo(); S.payouts = S.payouts.filter(function (p) { return p.id !== t.dataset.v; }); save(); render(); toast('Retiro quitado'); },
   closeModal: closeModal,
-  startOwn: function () { closeModal(); leaveDemo(); save(); render(); location.hash = '#cuentas'; openAcc('new'); },
-  loadDemo: function (t) { t.dataset.l0 = 'Cargar ejemplo'; twoStep('demo', t, 'Esto reemplaza tus datos. Pulsa otra vez', function () { loadDemo(); render(); toast('Datos de ejemplo cargados'); }); },
+  startOwn: function () { closeModal(); if (S.demo && ownData()) { leaveDemo(); loadLocal(); render(); location.hash = '#cuentas'; toast('Aquí tienes tus datos'); return; } leaveDemo(); save(); render(); location.hash = '#cuentas'; openAcc('new'); },
+  loadDemo: function (t) { t.dataset.l0 = 'Cargar ejemplo'; twoStep('demo', t, 'Pulsa otra vez para verlo', function () { loadDemo(); render(); toast('Datos de ejemplo cargados'); }); },
   wipe: function (t) { t.dataset.l0 = 'Borrar todo'; twoStep('wipe', t, 'Pulsa otra vez para borrar todo', function () { leaveDemo(); S.settings = Object.assign({}, S.settings); save(); render(); toast('Datos borrados'); }); },
   saveKey: function () { var v = ($('#set-key').value || '').trim(); if (!v) { toast('Pega primero tu clave'); return; } try { localStorage.setItem('tc-apikey', v); } catch (e) {} render(); aiMode(); toast('Clave guardada en este dispositivo'); },
   clearKey: function () { try { localStorage.removeItem('tc-apikey'); } catch (e) {} render(); aiMode(); toast('Clave quitada'); },
