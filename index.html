@@ -2007,6 +2007,9 @@ body[data-pro] .cele{background:rgba(0,0,0,.5)}body[data-pro] .cele-card{gap:4px
 html[data-th=light] body[data-pro] :is(.rkr,.agr).warn u{background:#C98A1B}
 @media (min-width:701px){.okb{max-width:860px}}
 html[data-th=light] body[data-pro] .up>em{opacity:1}
+/* nada de selección azul al tocar: solo se selecciona donde se escribe y en las respuestas del asistente */
+svg,.hm,.pcal,.bento,.tabbar,.seg,.chip,.btn,button,.ac-hm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (pointer:coarse){body[data-pro],body[data-pro] *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}body[data-pro] :is(input,textarea,select,[contenteditable]),body[data-pro] .ai-msgs .m,body[data-pro] .ai-msgs .m *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}}
 @media (display-mode:standalone) and (min-width:701px){body{padding-top:env(safe-area-inset-top)}body[data-pro] .top{top:env(safe-area-inset-top)!important}}</style></head><body><script>document.documentElement.classList.add("opening")</script><div id="wall" aria-hidden="true"></div><div id="splash" aria-hidden="true"><svg class="sk" viewBox="180 180 664 664"><defs><linearGradient id="skr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#BFC5CE"/></linearGradient><linearGradient id="skg" gradientUnits="userSpaceOnUse" x1="0" y1="326" x2="0" y2="698"><stop offset="0" stop-color="#5BE3A8"/><stop offset="1" stop-color="#2BAE76"/></linearGradient></defs><path class="k1" pathLength="1" d="M706.70 687.31A262 262 0 1 1 706.70 336.69" fill="none" stroke="url(#skr)" stroke-width="76" stroke-linecap="round"/><g fill="url(#skg)"><rect class="k2" x="495" y="326" width="34" height="372" rx="17"/><rect class="k3" x="440" y="396" width="144" height="232" rx="38"/></g></svg><p id="sk-t"></p></div>
 <div class="app">
   <aside class="side" id="side" aria-label="Menú principal">
@@ -4475,6 +4478,7 @@ $('#q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var 
 
 (function () { var kb = document.querySelector('.search kbd'); if (kb && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) kb.textContent = '⌘ K'; document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); var q = document.getElementById('q'); if (q) { q.focus(); q.select(); } } }); })();
 /* ---------- ayuda flotante de gráficos ---------- */
+document.addEventListener('selectstart', function (e) { var t = e.target; t = t && t.nodeType === 3 ? t.parentElement : t; if (!t || !t.closest || t.closest('input,textarea,[contenteditable],.ai-msgs')) return; if (t.closest('svg,.hm') || (window.matchMedia && matchMedia('(pointer:coarse)').matches)) e.preventDefault(); });
 var tip = $('#tip');
 document.addEventListener('pointermove', function (e) {
   var t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; }
